@@ -1,0 +1,6 @@
+{
+  "source_version": "1.2.244",
+  "source_build": "",
+  "tmux_version": 3,
+  "tmux_config": "# camc-managed: true\n# camc-template: tmux\n# camc-template-version: 3\n#\n# This file is generated and overwritten by camc.\n\nset-option -g history-limit 50000\nset-option -g status on\nset-option -g mouse off\nset-option -g default-terminal \"screen-256color\"\nset-window-option -g alternate-screen off\n"
+}

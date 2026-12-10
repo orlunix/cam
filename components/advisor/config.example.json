@@ -1,0 +1,17 @@
+{
+  "enabled": false,
+  "adapter": "none",
+  "interval_seconds": 300,
+  "heartbeat_seconds": 10,
+  "stale_seconds": 180,
+  "repair_grace_seconds": 10,
+  "cycle_seconds": 60,
+  "model_timeout_seconds": 30,
+  "model_interval_seconds": 3600,
+  "retry_seconds": 900,
+  "max_calls_per_day": 24,
+  "max_output_tokens": 1024,
+  "max_input_bytes": 32768,
+  "model": null,
+  "extensions": {"skills": [], "plugins": []}
+}

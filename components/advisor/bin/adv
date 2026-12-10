@@ -1,0 +1,10 @@
+#!/bin/sh
+# Installed packages carry their own Node. Source use requires ADVISOR_NODE.
+adv_entry=$(/usr/bin/readlink -f -- "$0") || exit 1
+adv_root=${adv_entry%/bin/adv}
+adv_node="$adv_root/runtime/node"
+if [ ! -x "$adv_node" ]; then
+  adv_node=${ADVISOR_NODE:-}
+  case "$adv_node" in /*) ;; *) echo 'adv: source use requires absolute ADVISOR_NODE; packaged releases include Node' >&2; exit 1;; esac
+fi
+exec /usr/bin/env -u NODE_OPTIONS -u NODE_PATH -u LD_PRELOAD -u LD_LIBRARY_PATH UV_THREADPOOL_SIZE=2 "$adv_node" --v8-pool-size=2 "$adv_root/lib/cli.mjs" "$@"

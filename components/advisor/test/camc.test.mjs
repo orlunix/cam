@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import net from 'node:net';
+import {fixture,until,wait} from './helpers.mjs';
+const sdk=process.env.ADV_TEST_CAMC_SDK||path.resolve(import.meta.dirname,'../../../src');
+test('optional CAMC adapter: private fixture, queue history and unknown remote tool',async t=>{
+  const f=fixture();t.after(()=>f.close());f.cfg.adapter='camc';f.save();
+  fs.mkdirSync(path.join(f.home,'.cam/server'),{recursive:true,mode:0o700});
+  f.write(path.join(f.home,'.cam/agents.json'),[{id:'aabb0011',hostname:os.hostname(),status:'alive',state:'idle',phase:'started',runtime:{launcher:{transport:'qsub'}}}]);
+  const socket=path.join(f.home,'server.sock');
+  const server=net.createServer(c=>{let buf='';c.on('data',b=>{buf+=b;let n;while((n=buf.indexOf('\n'))>=0){const m=JSON.parse(buf.slice(0,n));buf=buf.slice(n+1);c.write(JSON.stringify(m.type==='hello'?{type:'hello',version:1}:{type:'status',backend:false,storage:{active_messages:0,max_messages:100,retained_bytes:1e10,queues:[{state:'completed',count:999999}]}})+'\n');}});});
+  await new Promise(r=>server.listen(socket,r));t.after(()=>new Promise(r=>server.close(r)));
+  f.write(path.join(f.home,'.cam/server','service-'+os.hostname()+'.json'),{socket});
+  await f.call(['once']);const report=f.report();assert.ok(!report.findings.some(f=>f.id==='server/queue_pressure'));
+  const snapshot=JSON.parse(fs.readFileSync(path.join(f.cfg.data_dir,'snapshot.json')));assert.equal(snapshot.server.status,'responsive');assert.equal(snapshot.agents[0].remote_tool,'unknown');
+});
+test('optional Node Advisor / real CAMC SDK Cron mutual recovery', {skip:!fs.existsSync(path.join(sdk,'camc_pkg/cron.py'))},async t=>{
+  const f=fixture();f.cfg.adapter='camc';f.cfg.heartbeat_seconds=.2;f.cfg.stale_seconds=5;f.cfg.camc={cron_watchdog:true,python:'/bin/python3',sdk_root:sdk};f.save();
+  fs.mkdirSync(path.join(f.home,'.cam'),{mode:0o700});f.write(path.join(f.home,'.cam/agents.json'),[]);
+  const cli=path.join(f.home,'.cam/camc');
+  f.write(cli,`#!/bin/python3\nimport sys,time\nsys.path.insert(0,${JSON.stringify(sdk)})\nfrom camc_pkg import cron\nif len(sys.argv)>2 and sys.argv[1]=='_cron_scheduler':\n sleep=time.sleep\n cron.time.sleep=lambda unused:sleep(.12)\n sys.exit(cron.run_cron_scheduler(sys.argv[2]))\nif sys.argv[1:]==['cron','tick']:sys.exit(0)\nsys.exit(2)\n`);fs.chmodSync(cli,0o700);
+  const statefile=path.join(f.cfg.tmp_dir,'camc-'+process.getuid(),'cron/state.json');
+  const cron=()=>JSON.parse(fs.readFileSync(statefile));
+  t.after(async()=>{await f.call(['stop']).catch(()=>{});try{const p=cron();const argv=fs.readFileSync('/proc/'+p.pid+'/cmdline','utf8');if(argv.includes(cli)&&argv.includes(p.generation)){process.kill(p.pid,'SIGCONT');process.kill(p.pid,'SIGKILL');}}catch{}await f.close();});
+  await f.call(['start']);await until(async()=>{const s=await f.call(['status']);return s.cron?.status==='running'&&s;},10000);
+  const firstCron=cron();process.kill(firstCron.pid,'SIGKILL');await until(()=>cron().pid!==firstCron.pid,10000);
+  const first=await f.call(['status']);process.kill(first.pid,'SIGKILL');
+  const newer=await until(async()=>{const s=await f.call(['status']);return s.status==='running'&&s.pid!==first.pid&&s;},10000);
+  assert.notEqual(newer.pid,first.pid);assert.ok(fs.existsSync(path.join(f.cfg.tmp_dir,'camc-'+process.getuid(),'cron/advisor.json')));
+  await f.call(['stop']);await wait(400);assert.equal((await f.call(['status'])).status,'stopped');
+});

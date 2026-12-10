@@ -1,0 +1,31 @@
+{
+  "name": "advisor",
+  "tool": "codex",
+  "prompt_file": "prompt.md",
+  "skills": ["managing-camc", "camc-messaging", "camc-cron-loop"],
+  "targets": [],
+  "review": {
+    "initial_lookback_hours": 2,
+    "idle_after_minutes": 30,
+    "max_non_blocker_notes": 4,
+    "rules_file": "WATCHDOG.md",
+    "progress_file": "progress.json"
+  },
+  "loop": {
+    "enabled": true,
+    "name": "advisor-review",
+    "every": "30m",
+    "prompt_file": "loop.md",
+    "no_expire": true,
+    "max_attempts": 3
+  },
+  "cron": {
+    "enabled": false,
+    "name": "advisor-review",
+    "every": "30m",
+    "prompt_file": "loop.md",
+    "no_expire": true,
+    "max_attempts": 3,
+    "timeout": 60
+  }
+}

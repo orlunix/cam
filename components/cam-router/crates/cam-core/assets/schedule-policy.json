@@ -1,0 +1,25 @@
+{
+  "DEFAULT_TTL_DAYS": 7,
+  "DEFAULT_MAX_ATTEMPTS": 3,
+  "DEFAULT_TIMEOUT_SECONDS": 60,
+  "DEFAULT_CONFIG": {
+    "version": 1,
+    "enabled": true,
+    "default_ttl_days": 7,
+    "max_attempts": 3,
+    "misfire": "run_late",
+    "logs": {
+      "retention": "forever"
+    },
+    "tick": {
+      "schedule": "* * * * *",
+      "lock_timeout_seconds": 0,
+      "max_runtime_seconds": 50,
+      "max_jobs_per_tick": 20
+    }
+  },
+  "_DUR_RE": "^(\\d+)(m|h)$",
+  "_HHMM_RE": "^([01]?\\d|2[0-3]):([0-5]\\d)$",
+  "LOOP_SCHEMA_NAME": "camc-agent-loop/1",
+  "usage": "usage: camc cron {add,rm,list,tick,run} ...\n  add --name NAME (--every DUR | --daily HH:MM | --at TIME | --in DUR)\n      [--ttl-days N | --expires-at T | --no-expire] [--max-attempts N]\n      [--timeout S] [--cwd P] [--host H] (--shell \"CMD\" | -- COMMAND...)\n  rm <id-or-name>\n  list [--json]                 read-only listing of active jobs\n  tick   (system entrypoint; invoked by crontab)\n  run <run_id>   (internal worker; invoked by tick)\n"
+}

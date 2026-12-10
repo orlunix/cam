@@ -1,0 +1,14 @@
+pub mod backend;
+pub use cam_core::entrypoint::run as native_entrypoint;
+pub mod config;
+pub mod relay;
+pub mod server;
+pub mod store;
+pub mod terminal;
+pub mod peering;
+pub mod setup;
+pub mod tcp;
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+pub const SETUP_SCRIPT: &str = include_str!("../../../../../src/camc_pkg/server_setup.py");
+pub const SETUP_TCP_SCRIPT: &str = include_str!("../../../../../src/camc_pkg/server_tcp.py");
+pub const SETUP_BOOTSTRAP: &str = include_str!("../../../scripts/server-bootstrap.sh");

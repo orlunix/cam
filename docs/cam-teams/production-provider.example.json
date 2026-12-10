@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "argv": [
+    "/opt/cam/shared/tools/node/latest/bin/node",
+    "/opt/cam/shared/tools/openviking/marketplace/ov-mem/bin/ov.mjs",
+    "provider",
+    "--stdio"
+  ]
+}

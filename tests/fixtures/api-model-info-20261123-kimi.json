@@ -1,0 +1,15 @@
+{
+  "data": [
+    {
+      "model_name": "provider/moonshotai/kimi-k3.1-pro",
+      "model_info": {
+        "max_input_tokens": 1000000,
+        "max_output_tokens": 1048576,
+        "supports_function_calling": true,
+        "supports_reasoning": true,
+        "supports_vision": true,
+        "mode": "chat"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1308 @@
+{
+  "seed": {
+    "version": "1.0.5",
+    "providers": {
+      "inference-hub": {
+        "display_name": "ACME Inference Hub",
+        "auth_key": "inference_hub",
+        "env_names": [
+          "INFERENCE_HUB_TOKEN",
+          "INFERENCE_HUB_API_KEY",
+          "INFERENCE_API_KEY"
+        ],
+        "token_file": "~/.my_tokens.yaml",
+        "base_url": "https://inference-api.example.com",
+        "catalog_path": "/v1/models"
+      }
+    },
+    "apis": {
+      "glm-5.2": {
+        "provider": "inference-hub",
+        "model": "glm-5.2",
+        "enabled": false,
+        "aliases": [
+          "glm",
+          "glm52",
+          "sonnet-glm52",
+          "claude-sonnet-5-glm52"
+        ],
+        "available_endpoints": [
+          "completions",
+          "messages",
+          "responses"
+        ],
+        "client_models": {
+          "codex": "glm-5.2",
+          "pi": "glm-5.2",
+          "claude": "sonnet-glm52"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            },
+            "codex": {
+              "none": "none",
+              "low": "high",
+              "medium": "high",
+              "high": "high",
+              "xhigh": "max",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified",
+          "default": {
+            "codex": "high"
+          }
+        }
+      },
+      "glm-5.3": {
+        "provider": "inference-hub",
+        "model": "glm-5.3",
+        "enabled": false,
+        "aliases": [
+          "glm53",
+          "sonnet-glm53",
+          "claude-sonnet-5-glm53"
+        ],
+        "available_endpoints": [
+          "completions",
+          "messages",
+          "responses"
+        ],
+        "client_models": {
+          "codex": "glm-5.3",
+          "pi": "glm-5.3",
+          "claude": "sonnet-glm53"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "deepseek-v4-pro": {
+        "provider": "inference-hub",
+        "model": "deepseek-v4-pro",
+        "enabled": false,
+        "aliases": [
+          "deepseek",
+          "ds-v4",
+          "opus-dsv4p",
+          "claude-opus-5-dsv4p"
+        ],
+        "available_endpoints": [
+          "completions",
+          "messages",
+          "responses"
+        ],
+        "client_models": {
+          "codex": "deepseek-v4-pro",
+          "pi": "deepseek-v4-pro",
+          "claude": "opus-dsv4p"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "kimi-k3.1-pro": {
+        "provider": "inference-hub",
+        "model": "provider/moonshotai/kimi-k3.1-pro",
+        "enabled": false,
+        "aliases": [
+          "k3.1",
+          "k31p",
+          "opus-k31p",
+          "k3",
+          "claude-opus-5-k31p"
+        ],
+        "available_endpoints": [
+          "completions",
+          "messages",
+          "responses"
+        ],
+        "client_models": {
+          "codex": "provider/moonshotai/kimi-k3.1-pro",
+          "pi": "provider/moonshotai/kimi-k3.1-pro",
+          "claude": "opus-k31p"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "minimax-m3": {
+        "provider": "inference-hub",
+        "model": "minimax-m3",
+        "enabled": false,
+        "aliases": [
+          "minimax",
+          "m3"
+        ],
+        "available_endpoints": [
+          "completions",
+          "messages",
+          "responses"
+        ],
+        "client_models": {
+          "codex": "minimax-m3",
+          "pi": "minimax-m3"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "qwen3.8-27b": {
+        "provider": "inference-hub",
+        "model": "qwen3.8-27b",
+        "enabled": false,
+        "aliases": [
+          "qwen38"
+        ],
+        "available_endpoints": [
+          "completions",
+          "messages",
+          "responses"
+        ],
+        "client_models": {
+          "codex": "qwen3.8-27b",
+          "pi": "qwen3.8-27b"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "nemotron-3-ultra": {
+        "provider": "inference-hub",
+        "model": "nemotron-3-ultra",
+        "enabled": false,
+        "aliases": [
+          "nemotron",
+          "nemo-ultra"
+        ],
+        "available_endpoints": [
+          "completions",
+          "messages",
+          "responses"
+        ],
+        "client_models": {
+          "codex": "nemotron-3-ultra",
+          "pi": "nemotron-3-ultra"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "gpt-6.1-sol": {
+        "provider": "inference-hub",
+        "model": "gpt-6.1-sol",
+        "enabled": false,
+        "aliases": [
+          "gpt61-sol"
+        ],
+        "available_endpoints": [
+          "responses"
+        ],
+        "client_models": {
+          "codex": "gpt-6.1-sol",
+          "pi": "gpt-6.1-sol"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "gpt-6.1-terra": {
+        "provider": "inference-hub",
+        "model": "gpt-6.1-terra",
+        "enabled": false,
+        "aliases": [
+          "gpt61-terra"
+        ],
+        "available_endpoints": [
+          "responses"
+        ],
+        "client_models": {
+          "codex": "gpt-6.1-terra",
+          "pi": "gpt-6.1-terra"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "gpt-6-astra": {
+        "provider": "inference-hub",
+        "model": "gpt-6-astra",
+        "enabled": false,
+        "aliases": [],
+        "available_endpoints": [
+          "responses"
+        ],
+        "client_models": {
+          "codex": "gpt-6-astra",
+          "pi": "gpt-6-astra"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "gpt-6-sol": {
+        "provider": "inference-hub",
+        "model": "gpt-6-sol",
+        "enabled": false,
+        "aliases": [],
+        "available_endpoints": [
+          "responses"
+        ],
+        "client_models": {
+          "codex": "gpt-6-sol",
+          "pi": "gpt-6-sol"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "gpt-6-luna": {
+        "provider": "inference-hub",
+        "model": "gpt-6-luna",
+        "enabled": false,
+        "aliases": [],
+        "available_endpoints": [
+          "responses"
+        ],
+        "client_models": {
+          "codex": "gpt-6-luna",
+          "pi": "gpt-6-luna"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "claude-opus-5.5": {
+        "provider": "inference-hub",
+        "model": "claude-opus-5.5",
+        "enabled": false,
+        "aliases": [
+          "opus55",
+          "claude-opus-5-5"
+        ],
+        "available_endpoints": [
+          "messages",
+          "responses"
+        ],
+        "client_models": {
+          "codex": "claude-opus-5.5",
+          "pi": "claude-opus-5.5",
+          "claude": "claude-opus-5-5"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "claude-sonnet-5.5": {
+        "provider": "inference-hub",
+        "model": "claude-sonnet-5.5",
+        "enabled": false,
+        "aliases": [
+          "sonnet55",
+          "claude-sonnet-5-5"
+        ],
+        "available_endpoints": [
+          "messages",
+          "responses"
+        ],
+        "client_models": {
+          "codex": "claude-sonnet-5.5",
+          "pi": "claude-sonnet-5.5",
+          "claude": "claude-sonnet-5-5"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "claude-haiku-5.5": {
+        "provider": "inference-hub",
+        "model": "claude-haiku-5.5",
+        "enabled": false,
+        "aliases": [
+          "haiku55",
+          "claude-haiku-5-5"
+        ],
+        "available_endpoints": [
+          "messages",
+          "responses"
+        ],
+        "client_models": {
+          "codex": "claude-haiku-5.5",
+          "pi": "claude-haiku-5.5",
+          "claude": "claude-haiku-5-5"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "gemini-4-argon": {
+        "provider": "inference-hub",
+        "model": "gemini-4-argon",
+        "enabled": false,
+        "aliases": [
+          "gemini4",
+          "sonnet-argon",
+          "claude-sonnet-5-gemini4"
+        ],
+        "available_endpoints": [
+          "messages",
+          "responses"
+        ],
+        "client_models": {
+          "codex": "gemini-4-argon",
+          "pi": "gemini-4-argon",
+          "claude": "sonnet-argon"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        },
+        "tool_overrides": {
+          "claude": {
+            "tool_env": {
+              "DISABLE_PROMPT_CACHING": "1"
+            }
+          }
+        }
+      },
+      "grok-4.7": {
+        "provider": "inference-hub",
+        "model": "grok-4.7",
+        "enabled": false,
+        "aliases": [
+          "grok47",
+          "sonnet-grok47",
+          "claude-sonnet-5-grok47"
+        ],
+        "available_endpoints": [
+          "messages",
+          "responses"
+        ],
+        "client_models": {
+          "codex": "grok-4.7",
+          "pi": "grok-4.7",
+          "claude": "sonnet-grok47"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "deepseek-v4.1-flash": {
+        "provider": "inference-hub",
+        "model": "deepseek-v4.1-flash",
+        "enabled": false,
+        "aliases": [
+          "ds-v4.1-flash",
+          "haiku-dsv41f",
+          "claude-haiku-5-dsv41f"
+        ],
+        "available_endpoints": [
+          "messages",
+          "responses"
+        ],
+        "client_models": {
+          "codex": "deepseek-v4.1-flash",
+          "pi": "deepseek-v4.1-flash",
+          "claude": "haiku-dsv41f"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "glm-5.3-flash": {
+        "provider": "inference-hub",
+        "model": "glm-5.3-flash",
+        "enabled": false,
+        "aliases": [
+          "glm53-flash",
+          "sonnet-glm53f",
+          "claude-sonnet-5-glm53f"
+        ],
+        "available_endpoints": [
+          "messages",
+          "responses"
+        ],
+        "client_models": {
+          "codex": "glm-5.3-flash",
+          "pi": "glm-5.3-flash",
+          "claude": "sonnet-glm53f"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "qwen3.8-flash-next": {
+        "provider": "inference-hub",
+        "model": "qwen3.8-flash-next",
+        "enabled": false,
+        "aliases": [
+          "qwen38-flash",
+          "sonnet-qwen38f",
+          "claude-sonnet-5-qwen38f"
+        ],
+        "available_endpoints": [
+          "messages",
+          "responses"
+        ],
+        "client_models": {
+          "codex": "qwen3.8-flash-next",
+          "pi": "qwen3.8-flash-next",
+          "claude": "sonnet-qwen38f"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      },
+      "nemotron-3.5-super": {
+        "provider": "inference-hub",
+        "model": "nemotron-3.5-super",
+        "enabled": false,
+        "aliases": [
+          "nemo35-super",
+          "sonnet-nemo35s",
+          "claude-sonnet-5-nemo35s"
+        ],
+        "available_endpoints": [
+          "messages",
+          "responses"
+        ],
+        "client_models": {
+          "codex": "nemotron-3.5-super",
+          "pi": "nemotron-3.5-super",
+          "claude": "sonnet-nemo35s"
+        },
+        "tool_capabilities": {
+          "codex": {
+            "supports_search_tool": false
+          }
+        },
+        "reasoning": {
+          "supported": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "mapping": {
+            "claude": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          "verified": false,
+          "source": "claude_cli_capability_unverified"
+        }
+      }
+    },
+    "tool_supported_endpoints": {
+      "claude": [
+        "messages"
+      ],
+      "codex": [
+        "responses"
+      ],
+      "pi": [
+        "completions",
+        "responses",
+        "messages"
+      ]
+    },
+    "tool_base_url_suf": {
+      "claude": "",
+      "codex": "/v1",
+      "pi": "/v1"
+    },
+    "tool_supported_apis": {
+      "claude": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5",
+        "haiku-dsv41f",
+        "opus-dsv4p",
+        "opus-k31p",
+        "sonnet-argon",
+        "sonnet-glm52",
+        "sonnet-glm53",
+        "sonnet-glm53f",
+        "sonnet-grok47",
+        "sonnet-nemo35s",
+        "sonnet-qwen38f"
+      ],
+      "codex": [
+        "glm-5.2",
+        "glm-5.3",
+        "deepseek-v4-pro",
+        "kimi-k3.1-pro",
+        "minimax-m3",
+        "qwen3.8-27b",
+        "nemotron-3-ultra",
+        "gpt-6.1-sol",
+        "gpt-6.1-terra",
+        "gpt-6-astra",
+        "gpt-6-sol",
+        "gpt-6-luna",
+        "claude-opus-5.5",
+        "claude-sonnet-5.5",
+        "claude-haiku-5.5",
+        "gemini-4-argon",
+        "grok-4.7",
+        "deepseek-v4.1-flash",
+        "glm-5.3-flash",
+        "qwen3.8-flash-next",
+        "nemotron-3.5-super"
+      ],
+      "pi": [
+        "glm-5.2",
+        "glm-5.3",
+        "deepseek-v4-pro",
+        "kimi-k3.1-pro",
+        "minimax-m3",
+        "qwen3.8-27b",
+        "nemotron-3-ultra",
+        "gpt-6.1-sol",
+        "gpt-6.1-terra",
+        "gpt-6-astra",
+        "gpt-6-sol",
+        "gpt-6-luna",
+        "claude-opus-5.5",
+        "claude-sonnet-5.5",
+        "claude-haiku-5.5",
+        "gemini-4-argon",
+        "grok-4.7",
+        "deepseek-v4.1-flash",
+        "glm-5.3-flash",
+        "qwen3.8-flash-next",
+        "nemotron-3.5-super"
+      ]
+    },
+    "debug_api_proxy": false,
+    "cache_alert": {
+      "enabled": false,
+      "min_hit_rate": 0.2,
+      "email_to": ""
+    },
+    "_aliases": {
+      "glm-5.2": "glm-5.2",
+      "glm": "glm-5.2",
+      "glm52": "glm-5.2",
+      "sonnet-glm52": "glm-5.2",
+      "claude-sonnet-5-glm52": "glm-5.2",
+      "glm-5.3": "glm-5.3",
+      "glm53": "glm-5.3",
+      "sonnet-glm53": "glm-5.3",
+      "claude-sonnet-5-glm53": "glm-5.3",
+      "deepseek-v4-pro": "deepseek-v4-pro",
+      "deepseek": "deepseek-v4-pro",
+      "ds-v4": "deepseek-v4-pro",
+      "opus-dsv4p": "deepseek-v4-pro",
+      "claude-opus-5-dsv4p": "deepseek-v4-pro",
+      "kimi-k3.1-pro": "kimi-k3.1-pro",
+      "k3.1": "kimi-k3.1-pro",
+      "k31p": "kimi-k3.1-pro",
+      "opus-k31p": "kimi-k3.1-pro",
+      "k3": "kimi-k3.1-pro",
+      "claude-opus-5-k31p": "kimi-k3.1-pro",
+      "provider/moonshotai/kimi-k3.1-pro": "kimi-k3.1-pro",
+      "minimax-m3": "minimax-m3",
+      "minimax": "minimax-m3",
+      "m3": "minimax-m3",
+      "qwen3.8-27b": "qwen3.8-27b",
+      "qwen38": "qwen3.8-27b",
+      "nemotron-3-ultra": "nemotron-3-ultra",
+      "nemotron": "nemotron-3-ultra",
+      "nemo-ultra": "nemotron-3-ultra",
+      "gpt-6.1-sol": "gpt-6.1-sol",
+      "gpt61-sol": "gpt-6.1-sol",
+      "gpt-6.1-terra": "gpt-6.1-terra",
+      "gpt61-terra": "gpt-6.1-terra",
+      "gpt-6-astra": "gpt-6-astra",
+      "gpt-6-sol": "gpt-6-sol",
+      "gpt-6-luna": "gpt-6-luna",
+      "claude-opus-5.5": "claude-opus-5.5",
+      "opus55": "claude-opus-5.5",
+      "claude-opus-5-5": "claude-opus-5.5",
+      "claude-sonnet-5.5": "claude-sonnet-5.5",
+      "sonnet55": "claude-sonnet-5.5",
+      "claude-sonnet-5-5": "claude-sonnet-5.5",
+      "claude-haiku-5.5": "claude-haiku-5.5",
+      "haiku55": "claude-haiku-5.5",
+      "claude-haiku-5-5": "claude-haiku-5.5",
+      "gemini-4-argon": "gemini-4-argon",
+      "gemini4": "gemini-4-argon",
+      "sonnet-argon": "gemini-4-argon",
+      "claude-sonnet-5-gemini4": "gemini-4-argon",
+      "grok-4.7": "grok-4.7",
+      "grok47": "grok-4.7",
+      "sonnet-grok47": "grok-4.7",
+      "claude-sonnet-5-grok47": "grok-4.7",
+      "deepseek-v4.1-flash": "deepseek-v4.1-flash",
+      "ds-v4.1-flash": "deepseek-v4.1-flash",
+      "haiku-dsv41f": "deepseek-v4.1-flash",
+      "claude-haiku-5-dsv41f": "deepseek-v4.1-flash",
+      "glm-5.3-flash": "glm-5.3-flash",
+      "glm53-flash": "glm-5.3-flash",
+      "sonnet-glm53f": "glm-5.3-flash",
+      "claude-sonnet-5-glm53f": "glm-5.3-flash",
+      "qwen3.8-flash-next": "qwen3.8-flash-next",
+      "qwen38-flash": "qwen3.8-flash-next",
+      "sonnet-qwen38f": "qwen3.8-flash-next",
+      "claude-sonnet-5-qwen38f": "qwen3.8-flash-next",
+      "nemotron-3.5-super": "nemotron-3.5-super",
+      "nemo35-super": "nemotron-3.5-super",
+      "sonnet-nemo35s": "nemotron-3.5-super",
+      "claude-sonnet-5-nemo35s": "nemotron-3.5-super"
+    },
+    "_catalog": {}
+  },
+  "curated_order": [
+    "glm-5.2",
+    "glm-5.3",
+    "deepseek-v4-pro",
+    "kimi-k3.1-pro",
+    "minimax-m3",
+    "qwen3.8-27b",
+    "nemotron-3-ultra",
+    "gpt-6.1-sol",
+    "gpt-6.1-terra",
+    "gpt-6-astra",
+    "gpt-6-sol",
+    "gpt-6-luna",
+    "claude-opus-5.5",
+    "claude-sonnet-5.5",
+    "claude-haiku-5.5",
+    "gemini-4-argon",
+    "grok-4.7",
+    "deepseek-v4.1-flash",
+    "glm-5.3-flash",
+    "qwen3.8-flash-next",
+    "nemotron-3.5-super"
+  ],
+  "curated_codex_reasoning": {
+    "glm-5.2": {
+      "mapping": {
+        "none": "none",
+        "low": "high",
+        "medium": "high",
+        "high": "high",
+        "xhigh": "max",
+        "max": "max"
+      },
+      "default": "high"
+    }
+  },
+  "metadata_fallbacks": {
+    "glm-5.2": {
+      "supports_tools": true,
+      "supports_reasoning": true,
+      "context_window": 1048576,
+      "max_output_tokens": 32768,
+      "max_input_tokens": 1048576
+    },
+    "glm-5.3": {
+      "supports_tools": true,
+      "supports_reasoning": true,
+      "context_window": 1048576,
+      "max_output_tokens": 128000,
+      "max_input_tokens": 1048576
+    },
+    "deepseek-v4-pro": {
+      "supports_tools": true,
+      "supports_reasoning": true,
+      "context_window": 1048576,
+      "max_output_tokens": 384000,
+      "max_input_tokens": 1048576
+    },
+    "qwen3.8-27b": {
+      "supports_tools": true,
+      "supports_reasoning": true,
+      "context_window": 229376,
+      "max_output_tokens": 32768,
+      "max_input_tokens": 229376
+    },
+    "kimi-k3.1-pro": {
+      "supports_tools": true,
+      "supports_reasoning": true,
+      "supports_vision": true,
+      "context_window": 1000000,
+      "max_output_tokens": 1048576,
+      "max_input_tokens": 1000000
+    },
+    "minimax-m3": {
+      "supports_tools": true,
+      "supports_reasoning": true,
+      "context_window": 1048576,
+      "max_output_tokens": 131072,
+      "max_input_tokens": 1048576
+    },
+    "nemotron-3-ultra": {
+      "supports_tools": true,
+      "supports_reasoning": false,
+      "context_window": 1048576,
+      "max_output_tokens": 32768,
+      "max_input_tokens": 1048576
+    },
+    "gpt-6.1-sol": {
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "max_input_tokens": 1050000
+    },
+    "gpt-6.1-terra": {
+      "context_window": 922000,
+      "max_output_tokens": 128000,
+      "max_input_tokens": 922000
+    },
+    "gpt-6-astra": {
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "max_input_tokens": 1050000
+    },
+    "gpt-6-sol": {
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "max_input_tokens": 1050000
+    },
+    "gpt-6-luna": {
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "max_input_tokens": 1050000
+    },
+    "claude-opus-5.5": {
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "max_input_tokens": 1000000
+    },
+    "claude-sonnet-5.5": {
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "max_input_tokens": 1000000
+    },
+    "claude-haiku-5.5": {
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "max_input_tokens": 1000000
+    },
+    "gemini-4-argon": {
+      "context_window": 1048576,
+      "max_output_tokens": 1048576,
+      "max_input_tokens": 1048576
+    },
+    "grok-4.7": {
+      "context_window": 500000,
+      "max_output_tokens": 500000,
+      "max_input_tokens": 500000
+    },
+    "deepseek-v4.1-flash": {
+      "context_window": 1048576,
+      "max_output_tokens": 1048576,
+      "max_input_tokens": 1048576
+    },
+    "glm-5.3-flash": {
+      "context_window": 1048576,
+      "max_output_tokens": 128000,
+      "max_input_tokens": 1048576
+    },
+    "qwen3.8-flash-next": {
+      "context_window": 1000000,
+      "max_output_tokens": 32768,
+      "max_input_tokens": 1000000
+    },
+    "nemotron-3.5-super": {
+      "context_window": 1048576,
+      "max_output_tokens": 131072,
+      "max_input_tokens": 1048576
+    }
+  },
+  "display_names": {
+    "glm-5.2": "GLM 5.2",
+    "glm-5.3": "GLM 5.3",
+    "deepseek-v4-pro": "DeepSeek V4 Pro",
+    "qwen3.8-27b": "Qwen3.8 27B",
+    "kimi-k3.1-pro": "Kimi K3.1 Pro",
+    "minimax-m3": "MiniMax M3",
+    "nemotron-3-ultra": "Nemotron 3 Ultra",
+    "gpt-6.1-sol": "GPT 6.1 Sol",
+    "gpt-6.1-terra": "GPT 6.1 Terra",
+    "gpt-6-astra": "GPT 6 Astra",
+    "gpt-6-sol": "GPT 6 Sol",
+    "gpt-6-luna": "GPT 6 Luna",
+    "claude-opus-5.5": "Claude Opus 5.5",
+    "claude-sonnet-5.5": "Claude Sonnet 5.5",
+    "claude-haiku-5.5": "Claude Haiku 5.5",
+    "gemini-4-argon": "Gemini 4 Argon",
+    "grok-4.7": "Grok 4.7",
+    "deepseek-v4.1-flash": "DeepSeek V4.1 Flash",
+    "glm-5.3-flash": "GLM 5.3 Flash",
+    "qwen3.8-flash-next": "Qwen3.8 Flash Next",
+    "nemotron-3.5-super": "Nemotron 3.5 Super (preview)"
+  },
+  "default_reasoning": {
+    "supported": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ],
+    "mapping": {
+      "claude": {
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": "max"
+      }
+    },
+    "verified": false,
+    "source": "claude_cli_capability_unverified"
+  },
+  "existing_provider_defaults": {
+    "display_name": "ACME Inference Hub",
+    "auth_key": "inference_hub",
+    "env_names": [
+      "INFERENCE_HUB_TOKEN"
+    ],
+    "token_file": "~/.my_tokens.yaml",
+    "base_url": "https://inference-api.example.com",
+    "catalog_path": "/v1/models"
+  }
+}

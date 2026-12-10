@@ -1,0 +1,19 @@
+# Initial workspace trust only; never confirm authentication or runtime actions.
+[adapter]
+name = "devin"
+
+[launch]
+startup_wait = 60.0
+strip_ansi = true
+ready_pattern = "^❭[ \\t]+Ask Devin to build features, fix bugs, or work on your code[ \\t]*$"
+ready_flags = ["MULTILINE"]
+prompt_submit_delay = 0.5
+
+[[confirm]]
+pattern = "^✱ Do you trust the authors of this directory\\?[^\\n]*$[\\s\\S]*?^❭ 1 Yes, trust[ \\t]*$[\\s\\S]*?^2 No, exit[ \\t]*$[\\s\\S]*?^↑↓ select · ↵ confirm · esc cancel[ \\t]*\\Z"
+flags = ["MULTILINE"]
+response = ""
+send_enter = true
+
+[monitor]
+confirm_recent_lines = 128

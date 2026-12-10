@@ -1,0 +1,4 @@
+node_modules/
+profiles/*/node_modules/
+dist/
+.cache/

@@ -1,0 +1,3 @@
+[submodule "components-camflow"]
+	path = components/camflow
+	url = https://github.com/orlunix/camflow.git

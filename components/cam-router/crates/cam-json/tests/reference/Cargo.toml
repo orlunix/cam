@@ -1,0 +1,8 @@
+# Independent reference build: intentionally no arbitrary_precision feature.
+[package]
+name = "cam-json-v1-reference"
+version = "0.0.0"
+edition = "2021"
+[workspace]
+[dependencies]
+serde_json = "=1.0.108"

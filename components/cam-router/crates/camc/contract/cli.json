@@ -1,0 +1,4025 @@
+{
+  "schema_version": 1,
+  "reference": "src/camc_pkg/cli.py",
+  "parser": {
+    "name": "camc",
+    "aliases": [],
+    "summary": null,
+    "hidden": false,
+    "description": "CAM Client — Standalone coding agent manager. PM2 for AI coding agents.",
+    "arguments": [
+      {
+        "dest": "json",
+        "options": [
+          "--json"
+        ],
+        "action": "_StoreTrueAction",
+        "nargs": 0,
+        "required": false,
+        "default": false,
+        "suppress_default": false,
+        "choices": null,
+        "type": null,
+        "metavar": null,
+        "hidden": false,
+        "help": "Output as JSON"
+      },
+      {
+        "dest": "verbose",
+        "options": [
+          "--verbose",
+          "-v"
+        ],
+        "action": "_StoreTrueAction",
+        "nargs": 0,
+        "required": false,
+        "default": false,
+        "suppress_default": false,
+        "choices": null,
+        "type": null,
+        "metavar": null,
+        "hidden": false,
+        "help": "Verbose output (debug logging)"
+      }
+    ],
+    "groups": [],
+    "commands": [
+      {
+        "name": "ov-host",
+        "aliases": [],
+        "summary": "Print the versioned OV host description (JSON, read-only)",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "json",
+            "options": [
+              "--json"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": true,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": null
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "init",
+        "aliases": [],
+        "summary": "First-time setup",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "force",
+            "options": [
+              "--force",
+              "-f"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Overwrite existing configs"
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "env",
+        "aliases": [],
+        "summary": "Diagnose effective runtime env + tool readiness (read-only)",
+        "hidden": false,
+        "description": null,
+        "arguments": [],
+        "groups": [],
+        "commands": [
+          {
+            "name": "check",
+            "aliases": [],
+            "summary": "Check effective env + tool readiness",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "tool",
+                "options": [
+                  "--tool",
+                  "-t"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": "claude",
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Tool to check readiness for (claude/codex/cursor/pi/devin)"
+              },
+              {
+                "dest": "json",
+                "options": [
+                  "--json"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Emit a JSON envelope instead of human text"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          }
+        ],
+        "subcommand_dest": "env_action"
+      },
+      {
+        "name": "launcher",
+        "aliases": [],
+        "summary": "Start or restore this agent's tool in pane 0 using its saved launcher",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "agent",
+            "options": [
+              "--agent"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Local agent ID/name; inferred inside its pane"
+          }
+        ],
+        "groups": [],
+        "commands": [
+          {
+            "name": "inspect",
+            "aliases": [],
+            "summary": "Read allocation/project metadata without connecting or launching",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "agent",
+                "options": [
+                  "--agent"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": true,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Local agent ID/name; inferred inside its pane"
+              },
+              {
+                "dest": "json",
+                "options": [
+                  "--json"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": null,
+                "suppress_default": true,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": null
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          }
+        ],
+        "subcommand_dest": "launcher_action"
+      },
+      {
+        "name": "run",
+        "aliases": [],
+        "summary": "Start a coding agent on a task",
+        "hidden": false,
+        "description": "Create tmux first, then prepare and launch in its pane. Local tools retain native permissions; launchers default to autorun. Successful return means the session was created; attach or capture to follow preparation and launcher progress.",
+        "arguments": [
+          {
+            "dest": "prompt",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": "?",
+            "required": false,
+            "default": "",
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Task prompt (empty for interactive mode)"
+          },
+          {
+            "dest": "tool",
+            "options": [
+              "--tool",
+              "-t"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": "codex",
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Tool command (claude, codex, cursor, pi, devin, or other PATH executable) [default: codex]"
+          },
+          {
+            "dest": "path",
+            "options": [
+              "--path",
+              "-p"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": "@cwd",
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Working directory"
+          },
+          {
+            "dest": "name",
+            "options": [
+              "--name",
+              "-n"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Human-readable name"
+          },
+          {
+            "dest": "node",
+            "options": [
+              "--node"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": "NODE",
+            "hidden": false,
+            "help": "Create the agent on this Node through the local CAM Server"
+          },
+          {
+            "dest": "auto_exit",
+            "options": [
+              "--auto-exit",
+              "-a"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Auto-exit on completion"
+          },
+          {
+            "dest": "auto_exit_enable",
+            "options": [
+              "--auto-exit-enable"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": true,
+            "help": null
+          },
+          {
+            "dest": "tag",
+            "options": [
+              "--tag"
+            ],
+            "action": "_AppendAction",
+            "nargs": null,
+            "required": false,
+            "default": [],
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Add tag (repeatable)"
+          },
+          {
+            "dest": "resume_session",
+            "options": [
+              "--resume"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": "SESSION_ID",
+            "hidden": false,
+            "help": "Resume a Claude/Devin session by ID or a Pi session by file path/ID"
+          },
+          {
+            "dest": "use_env_tool",
+            "options": [
+              "--use-env-tool"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Advanced: skip golden tool paths (claude/codex/cursor/pi/devin stable+latest) and resolve from runtime PATH only. Useful for testing dev builds."
+          },
+          {
+            "dest": "tool_dir",
+            "options": [
+              "--tool-dir"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": "DIR",
+            "hidden": false,
+            "help": "Absolute directory searched first for the requested tool executable"
+          },
+          {
+            "dest": "tool_env",
+            "options": [
+              "--tool-env"
+            ],
+            "action": "_AppendAction",
+            "nargs": null,
+            "required": false,
+            "default": [],
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": "NAME=VALUE",
+            "hidden": false,
+            "help": "Per-agent environment override (repeatable; supports $NAME expansion)"
+          },
+          {
+            "dest": "tool_args",
+            "options": [
+              "--tool-args"
+            ],
+            "action": "_AppendAction",
+            "nargs": null,
+            "required": false,
+            "default": [],
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": "ARGS",
+            "hidden": false,
+            "help": "Extra shell-like argv string for the tool (repeatable; use --tool-args=... when it starts with '-')"
+          },
+          {
+            "dest": "tool_launcher",
+            "options": [
+              "--tool-launcher",
+              "--tl"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": "LAUNCHER",
+            "hidden": false,
+            "help": "Launcher (default: none, local execution on every host; explicitly selected auto checks the current autorun allocation, attaches to a suitable existing job via battach, then SSH and qsub, then local). LSF use requires FARM approval during the pause through 2027-01-04. Use none for local execution or provide a custom argv prefix (camc appends the tool command). q16g/q128g select the named queue without local fallback. Use manual to leave pane 0 waiting for camc launcher."
+          },
+          {
+            "dest": "isolate_tool_home",
+            "options": [
+              "--isolate-tool-home"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": [
+              0,
+              1
+            ],
+            "type": "int",
+            "metavar": "{0,1}",
+            "hidden": false,
+            "help": "Override tool-home isolation for this run: 1 isolates the home, 0 uses the adapter's shared home (default: adapter policy)"
+          },
+          {
+            "dest": "system_prompt",
+            "options": [
+              "--system-prompt"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Inline system prompt; injected into CLAUDE.md/AGENTS.md in workdir before launch"
+          },
+          {
+            "dest": "system_file",
+            "options": [
+              "--system-file"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Path to a file whose contents become the system prompt (overrides --system-prompt)"
+          },
+          {
+            "dest": "api",
+            "options": [
+              "--api"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": "NAME",
+            "hidden": false,
+            "help": "API profile from ~/.cam/api-models.json (e.g. deepseek-v4-pro)"
+          },
+          {
+            "dest": "no_default_api",
+            "options": [
+              "--no-default-api"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Skip per-tool default API; use normal OAuth/login"
+          },
+          {
+            "dest": "api_token",
+            "options": [
+              "--api-token"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "One-off bearer token (default: ~/.cam/token.env)"
+          },
+          {
+            "dest": "proxy",
+            "options": [
+              "--proxy"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Use the CAMC API proxy (new API runs default to direct)"
+          },
+          {
+            "dest": "proxy",
+            "options": [
+              "--no-proxy"
+            ],
+            "action": "_StoreFalseAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Connect directly to the API provider; overrides saved proxy mode"
+          },
+          {
+            "dest": "autorun",
+            "options": [
+              "--autorun"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Request the tool's native autorun flags, including locally; managed tool restrictions still apply"
+          },
+          {
+            "dest": "autorun",
+            "options": [
+              "--no-autorun"
+            ],
+            "action": "_StoreFalseAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Do not inject native autorun flags; overrides a saved autorun choice on reboot"
+          }
+        ],
+        "groups": [
+          {
+            "required": false,
+            "arguments": [
+              "proxy",
+              "proxy"
+            ]
+          },
+          {
+            "required": false,
+            "arguments": [
+              "autorun",
+              "autorun"
+            ]
+          }
+        ],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "list",
+        "aliases": [
+          "ls"
+        ],
+        "summary": "List this node's agents (use --all for the fleet)",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "status",
+            "options": [
+              "--status"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": [
+              "alive",
+              "dead"
+            ],
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Filter by lifecycle"
+          },
+          {
+            "dest": "tag",
+            "options": [
+              "--tag"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Filter by tag"
+          },
+          {
+            "dest": "last",
+            "options": [
+              "--last",
+              "-n"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": 50,
+            "suppress_default": false,
+            "choices": null,
+            "type": "int",
+            "metavar": null,
+            "hidden": false,
+            "help": "Show last N agents per local/remote group (0: unlimited) [default: 50]"
+          },
+          {
+            "dest": "fleet_all",
+            "options": [
+              "--all",
+              "-a"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Show all reachable agents without a row limit (legacy bridge when no CAM Server)"
+          },
+          {
+            "dest": "local_only",
+            "options": [
+              "--local"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "List this machine only"
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "logs",
+        "aliases": [],
+        "summary": "View agent output logs",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "id",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": true,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Agent ID (prefix match)"
+          },
+          {
+            "dest": "follow",
+            "options": [
+              "-f",
+              "--follow"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Follow output"
+          },
+          {
+            "dest": "tail",
+            "options": [
+              "--tail",
+              "-n"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": 50,
+            "suppress_default": false,
+            "choices": null,
+            "type": "int",
+            "metavar": null,
+            "hidden": false,
+            "help": "Last N lines [default: 50]"
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "exit",
+        "aliases": [],
+        "summary": "Gracefully exit Claude (tmux stays alive, can be resumed)",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "id",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": true,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Agent ID"
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "stop",
+        "aliases": [],
+        "summary": "Stop pane 0 and keep tmux with an empty shell",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "id",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": true,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Agent ID"
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "kill",
+        "aliases": [],
+        "summary": "Force kill agent and tear down tmux session",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "id",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": true,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Agent ID"
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "update",
+        "aliases": [],
+        "summary": "Update agent properties",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "id",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": true,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Agent ID"
+          },
+          {
+            "dest": "name",
+            "options": [
+              "--name"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Set agent name"
+          },
+          {
+            "dest": "auto_confirm",
+            "options": [
+              "--auto-confirm"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": "<lambda>",
+            "metavar": null,
+            "hidden": false,
+            "help": "Enable/disable auto-confirm"
+          },
+          {
+            "dest": "tag",
+            "options": [
+              "--tag"
+            ],
+            "action": "_AppendAction",
+            "nargs": null,
+            "required": false,
+            "default": [],
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Add tag (repeatable)"
+          },
+          {
+            "dest": "untag",
+            "options": [
+              "--untag"
+            ],
+            "action": "_AppendAction",
+            "nargs": null,
+            "required": false,
+            "default": [],
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Remove tag (repeatable)"
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "add",
+        "aliases": [],
+        "summary": "Adopt existing tmux session",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "session",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": true,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "tmux session name"
+          },
+          {
+            "dest": "tool",
+            "options": [
+              "--tool",
+              "-t"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": "claude",
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Tool type"
+          },
+          {
+            "dest": "name",
+            "options": [
+              "--name",
+              "-n"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Human-readable name"
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "rm",
+        "aliases": [],
+        "summary": "Remove a single agent (kills tmux; archive off by default)",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "id",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": true,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Agent ID"
+          },
+          {
+            "dest": "archive",
+            "options": [
+              "--archive"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Archive history before removing"
+          },
+          {
+            "dest": "kill",
+            "options": [
+              "--kill",
+              "-k"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "[deprecated, no-op] tmux is always killed now"
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "archive",
+        "aliases": [],
+        "summary": "Archive one agent's history OR list/inspect existing archives",
+        "hidden": false,
+        "description": null,
+        "arguments": [],
+        "groups": [],
+        "commands": [
+          {
+            "name": "list",
+            "aliases": [],
+            "summary": "List all archives as a table",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "json",
+                "options": [
+                  "--json"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "JSON output"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "info",
+            "aliases": [],
+            "summary": "Show header + file manifest + last assistant text",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "ref",
+                "options": [],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": true,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Agent id prefix, agent name, or archive path"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "summary",
+            "aliases": [],
+            "summary": "Per-prompt table for one archive (with LINE + SUMMARY columns)",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "ref",
+                "options": [],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": true,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Agent id prefix, agent name, or archive path"
+              },
+              {
+                "dest": "limit",
+                "options": [
+                  "--limit",
+                  "-n"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": 10,
+                "suppress_default": false,
+                "choices": null,
+                "type": "int",
+                "metavar": null,
+                "hidden": false,
+                "help": "Max prompts to show (0 = all, default 10)"
+              },
+              {
+                "dest": "search",
+                "options": [
+                  "--search"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Substring filter on prompt text"
+              },
+              {
+                "dest": "tool",
+                "options": [
+                  "--tool"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Comma-separated tool filter; only show turns using one of them"
+              },
+              {
+                "dest": "json",
+                "options": [
+                  "--json"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Emit the full payload as JSON"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "show",
+            "aliases": [],
+            "summary": "Dump the full conversation in Q/A order (pipe to less or redirect)",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "ref",
+                "options": [],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": true,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Agent id prefix, agent name, or archive path"
+              },
+              {
+                "dest": "json",
+                "options": [
+                  "--json"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Emit raw jsonl records instead of pretty-print"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "create",
+            "aliases": [],
+            "summary": null,
+            "hidden": true,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "id",
+                "options": [],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": true,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Agent ID"
+              },
+              {
+                "dest": "output",
+                "options": [
+                  "--output",
+                  "-o"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Output directory (default: ~/.cam/archives/)"
+              },
+              {
+                "dest": "session_id",
+                "options": [
+                  "--session-id"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Override session_id (skip auto-recovery)"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          }
+        ],
+        "subcommand_dest": "archive_cmd"
+      },
+      {
+        "name": "prune",
+        "aliases": [],
+        "summary": "Drift-fix (default); --orphans also removes records whose tmux is dead",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "orphans",
+            "options": [
+              "--orphans"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Also remove orphan records (tmux dead) + stale files"
+          },
+          {
+            "dest": "dry_run",
+            "options": [
+              "--dry-run"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Print what would change without acting"
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "reboot",
+        "aliases": [],
+        "summary": "Restart any tool in a new tmux with the same agent ID",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "id",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": "?",
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Agent ID or name; defaults to the verified current agent"
+          },
+          {
+            "dest": "to",
+            "options": [
+              "--to"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": true,
+            "help": null
+          },
+          {
+            "dest": "tool_launcher",
+            "options": [
+              "--tool-launcher",
+              "--tl"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "auto, manual, none, q16g, q128g, or a custom launcher prefix; omitted values retain the saved launcher. LSF use requires FARM approval through 2027-01-04."
+          },
+          {
+            "dest": "tool_env",
+            "options": [
+              "--tool-env"
+            ],
+            "action": "_AppendAction",
+            "nargs": null,
+            "required": false,
+            "default": [],
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": "NAME=VALUE",
+            "hidden": false,
+            "help": "Override saved environment values by name; other values are retained"
+          },
+          {
+            "dest": "api",
+            "options": [
+              "--api"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": true,
+            "choices": null,
+            "type": null,
+            "metavar": "NAME",
+            "hidden": false,
+            "help": "Switch to this API profile; otherwise retain the saved API/login choice"
+          },
+          {
+            "dest": "no_default_api",
+            "options": [
+              "--no-default-api"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": true,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Switch to normal OAuth/login, ignoring the saved API and per-tool default"
+          },
+          {
+            "dest": "tool_dir",
+            "options": [
+              "--tool-dir"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": "DIR",
+            "hidden": false,
+            "help": "Override the saved tool directory"
+          },
+          {
+            "dest": "tool_args",
+            "options": [
+              "--tool-args"
+            ],
+            "action": "_AppendAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Replace saved tool arguments (repeatable; empty string clears)"
+          },
+          {
+            "dest": "use_env_tool",
+            "options": [
+              "--use-env-tool"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Resolve from PATH instead of golden tool paths"
+          },
+          {
+            "dest": "proxy",
+            "options": [
+              "--proxy"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Use the CAMC API proxy (new API runs default to direct)"
+          },
+          {
+            "dest": "proxy",
+            "options": [
+              "--no-proxy"
+            ],
+            "action": "_StoreFalseAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Connect directly to the API provider; overrides saved proxy mode"
+          },
+          {
+            "dest": "autorun",
+            "options": [
+              "--autorun"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Request the tool's native autorun flags, including locally; managed tool restrictions still apply"
+          },
+          {
+            "dest": "autorun",
+            "options": [
+              "--no-autorun"
+            ],
+            "action": "_StoreFalseAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Do not inject native autorun flags; overrides a saved autorun choice on reboot"
+          }
+        ],
+        "groups": [
+          {
+            "required": false,
+            "arguments": [
+              "api",
+              "no_default_api"
+            ]
+          },
+          {
+            "required": false,
+            "arguments": [
+              "proxy",
+              "proxy"
+            ]
+          },
+          {
+            "required": false,
+            "arguments": [
+              "autorun",
+              "autorun"
+            ]
+          }
+        ],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "migrate",
+        "aliases": [],
+        "summary": "Alias for reboot: start a fresh tool session",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "id",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": "?",
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Agent ID or name; defaults to the verified current agent"
+          },
+          {
+            "dest": "to",
+            "options": [
+              "--to"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": true,
+            "help": null
+          },
+          {
+            "dest": "tool_launcher",
+            "options": [
+              "--tool-launcher",
+              "--tl"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Same launcher policy as reboot"
+          },
+          {
+            "dest": "tool_env",
+            "options": [
+              "--tool-env"
+            ],
+            "action": "_AppendAction",
+            "nargs": null,
+            "required": false,
+            "default": [],
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": "NAME=VALUE",
+            "hidden": false,
+            "help": "Override saved environment values by name"
+          },
+          {
+            "dest": "api",
+            "options": [
+              "--api"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": true,
+            "choices": null,
+            "type": null,
+            "metavar": "NAME",
+            "hidden": false,
+            "help": "Switch to this API profile; otherwise retain the saved API/login choice"
+          },
+          {
+            "dest": "no_default_api",
+            "options": [
+              "--no-default-api"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": true,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Switch to normal OAuth/login, ignoring the saved API and per-tool default"
+          },
+          {
+            "dest": "tool_dir",
+            "options": [
+              "--tool-dir"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": "DIR",
+            "hidden": false,
+            "help": "Override the saved tool directory"
+          },
+          {
+            "dest": "tool_args",
+            "options": [
+              "--tool-args"
+            ],
+            "action": "_AppendAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Replace saved tool arguments (repeatable; empty string clears)"
+          },
+          {
+            "dest": "use_env_tool",
+            "options": [
+              "--use-env-tool"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Resolve from PATH instead of golden tool paths"
+          },
+          {
+            "dest": "proxy",
+            "options": [
+              "--proxy"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Use the CAMC API proxy (new API runs default to direct)"
+          },
+          {
+            "dest": "proxy",
+            "options": [
+              "--no-proxy"
+            ],
+            "action": "_StoreFalseAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Connect directly to the API provider; overrides saved proxy mode"
+          },
+          {
+            "dest": "autorun",
+            "options": [
+              "--autorun"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Request the tool's native autorun flags, including locally; managed tool restrictions still apply"
+          },
+          {
+            "dest": "autorun",
+            "options": [
+              "--no-autorun"
+            ],
+            "action": "_StoreFalseAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Do not inject native autorun flags; overrides a saved autorun choice on reboot"
+          }
+        ],
+        "groups": [
+          {
+            "required": false,
+            "arguments": [
+              "api",
+              "no_default_api"
+            ]
+          },
+          {
+            "required": false,
+            "arguments": [
+              "proxy",
+              "proxy"
+            ]
+          },
+          {
+            "required": false,
+            "arguments": [
+              "autorun",
+              "autorun"
+            ]
+          }
+        ],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "attach",
+        "aliases": [
+          "a"
+        ],
+        "summary": "Attach to an agent's TMUX session (interactive)",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "id",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": "?",
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Local agent number/name/ID, or NODE:AGENT via saved SSH"
+          },
+          {
+            "dest": "client_config",
+            "options": [
+              "--client-config"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "CAM Client node configuration for remote attach (default: this host's config)"
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "status",
+        "aliases": [],
+        "summary": "Show detailed agent status",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "agent_id",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": "?",
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Agent ID (full or short)"
+          },
+          {
+            "dest": "hash",
+            "options": [
+              "--hash"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Return unchanged if hash matches (automation)"
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "history",
+        "aliases": [],
+        "summary": "Show event history",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "id",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": "?",
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Agent ID (prefix match, omit for all)"
+          },
+          {
+            "dest": "since",
+            "options": [
+              "--since"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Only events after timestamp (ISO 8601)"
+          },
+          {
+            "dest": "limit",
+            "options": [
+              "--limit",
+              "-n"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": 100,
+            "suppress_default": false,
+            "choices": null,
+            "type": "int",
+            "metavar": null,
+            "hidden": false,
+            "help": "Max events to show [default: 100]"
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "capture",
+        "aliases": [],
+        "summary": "Capture agent tmux screen output",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "id",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": true,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Agent ID (prefix match)"
+          },
+          {
+            "dest": "lines",
+            "options": [
+              "--lines",
+              "-n"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": 0,
+            "suppress_default": false,
+            "choices": null,
+            "type": "int",
+            "metavar": null,
+            "hidden": false,
+            "help": "Tail last N lines (default: 0 = full scrollback)"
+          },
+          {
+            "dest": "no_fast_path",
+            "options": [
+              "--no-fast-path"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Disable the shell fast path for this capture"
+          },
+          {
+            "dest": "format",
+            "options": [
+              "--format"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": "plain",
+            "suppress_default": false,
+            "choices": [
+              "plain",
+              "ansi"
+            ],
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "plain (default, ANSI stripped) or ansi (preserve SGR style escapes)"
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "send",
+        "aliases": [],
+        "summary": "Send text input to agent tmux session",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "id",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": true,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Agent ID (prefix match)"
+          },
+          {
+            "dest": "text",
+            "options": [
+              "--text",
+              "-t"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Text to send"
+          },
+          {
+            "dest": "file",
+            "options": [
+              "--file",
+              "-f"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Read UTF-8 text to send from a file"
+          },
+          {
+            "dest": "stdin",
+            "options": [
+              "--stdin"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Read UTF-8 text to send from stdin"
+          },
+          {
+            "dest": "no_enter",
+            "options": [
+              "--no-enter"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Don't send Enter after text"
+          },
+          {
+            "dest": "no_fast_path",
+            "options": [
+              "--no-fast-path"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Disable the shell fast path for this send"
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "key",
+        "aliases": [],
+        "summary": "Send a special key to agent tmux session",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "id",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": true,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Agent ID (prefix match)"
+          },
+          {
+            "dest": "key",
+            "options": [
+              "--key",
+              "-k"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": true,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Key to send (e.g. C-c, Enter, Escape)"
+          }
+        ],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "msg",
+        "aliases": [],
+        "summary": "Inter-agent messaging (send + block on reply)",
+        "hidden": false,
+        "description": null,
+        "arguments": [],
+        "groups": [],
+        "commands": [
+          {
+            "name": "send",
+            "aliases": [],
+            "summary": "Send to <to>; default blocks for reply, --no-wait returns immediately",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "to",
+                "options": [],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": true,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Target agent name or ID"
+              },
+              {
+                "dest": "text",
+                "options": [
+                  "--text",
+                  "-t"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": true,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Message text"
+              },
+              {
+                "dest": "timeout",
+                "options": [
+                  "--timeout"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": 600,
+                "suppress_default": false,
+                "choices": null,
+                "type": "int",
+                "metavar": null,
+                "hidden": false,
+                "help": "Seconds to wait for stable reply [default: 600 = 10min]"
+              },
+              {
+                "dest": "no_wait",
+                "options": [
+                  "--no-wait"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Inject and return immediately; reply retrieved later via `camc msg wait <msg_id>`"
+              },
+              {
+                "dest": "expect_reply",
+                "options": [
+                  "--expect-reply"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Append `camc msg reply <msg_id>` instruction to the wire payload; later `wait` polls the ledger instead of pane-scrape"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "wait",
+            "aliases": [],
+            "summary": "Wait for reply to a previously-sent message id",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "msg_id",
+                "options": [],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": true,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Message id (8-hex from `camc msg send --no-wait`)"
+              },
+              {
+                "dest": "timeout",
+                "options": [
+                  "--timeout"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": 600,
+                "suppress_default": false,
+                "choices": null,
+                "type": "int",
+                "metavar": null,
+                "hidden": false,
+                "help": "Seconds to wait for stable reply [default: 600 = 10min]"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "reply",
+            "aliases": [],
+            "summary": "Reply to a previously-received message id (appends a thread turn)",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "msg_id",
+                "options": [],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": true,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Thread id you are replying to (preserved as the same logical id)"
+              },
+              {
+                "dest": "text",
+                "options": [
+                  "--text",
+                  "-t"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": true,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Reply text"
+              },
+              {
+                "dest": "timeout",
+                "options": [
+                  "--timeout"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": 600,
+                "suppress_default": false,
+                "choices": null,
+                "type": "int",
+                "metavar": null,
+                "hidden": false,
+                "help": "Seconds to wait for the notification message to deliver [default: 600]"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "read",
+            "aliases": [],
+            "summary": "Inbox: list unread / replay thread / read --next",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "msg_id",
+                "options": [],
+                "action": "_StoreAction",
+                "nargs": "?",
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Thread id to replay (omit for inbox listing)"
+              },
+              {
+                "dest": "next_msg",
+                "options": [
+                  "--next"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Print body of oldest unread for current mailbox"
+              },
+              {
+                "dest": "mark",
+                "options": [
+                  "--mark"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Append read records for the messages just listed/printed"
+              },
+              {
+                "dest": "all_msgs",
+                "options": [
+                  "--all"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Include already-read messages in the inbox listing"
+              },
+              {
+                "dest": "for_label",
+                "options": [
+                  "--for"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Explicit mailbox label (agent name/id, tmux session, or raw label)"
+              },
+              {
+                "dest": "json_out",
+                "options": [
+                  "--json"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Emit stable JSON for tests/automation"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "show",
+            "aliases": [],
+            "summary": "Show ledger history for a message id",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "msg_id",
+                "options": [],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": true,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Message id (8-hex from `camc msg send`)"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "list",
+            "aliases": [],
+            "summary": "List recent messages from the ledger",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "to",
+                "options": [
+                  "--for",
+                  "--to"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Filter: only messages sent to this agent"
+              },
+              {
+                "dest": "limit",
+                "options": [
+                  "--limit",
+                  "-n"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": 50,
+                "suppress_default": false,
+                "choices": null,
+                "type": "int",
+                "metavar": null,
+                "hidden": false,
+                "help": "Show last N messages [default: 50]"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          }
+        ],
+        "subcommand_dest": "msg_cmd"
+      },
+      {
+        "name": "heal",
+        "aliases": [],
+        "summary": "Check running agents and restart dead monitor daemons",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "monitor",
+            "options": [
+              "--monitor"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Check agents and restart dead monitors (default)"
+          },
+          {
+            "dest": "restart",
+            "options": [
+              "--restart"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Restart each local agent monitor, then run monitor heal"
+          },
+          {
+            "dest": "upgrade",
+            "options": [
+              "--upgrade"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": true,
+            "help": null
+          },
+          {
+            "dest": "agents",
+            "options": [
+              "--agents"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Migrate verified legacy agent records without touching monitors"
+          },
+          {
+            "dest": "tmux",
+            "options": [
+              "--tmux"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": false,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Refresh CAMC-managed tmux configuration only"
+          }
+        ],
+        "groups": [
+          {
+            "required": false,
+            "arguments": [
+              "monitor",
+              "restart",
+              "upgrade",
+              "agents",
+              "tmux"
+            ]
+          }
+        ],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "upgrade",
+        "aliases": [],
+        "summary": null,
+        "hidden": true,
+        "description": null,
+        "arguments": [],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "api",
+        "aliases": [],
+        "summary": "API profiles, usage and defaults",
+        "hidden": false,
+        "description": null,
+        "arguments": [],
+        "groups": [],
+        "commands": [
+          {
+            "name": "list",
+            "aliases": [],
+            "summary": "List configured APIs",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "all",
+                "options": [
+                  "--all"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Include disabled APIs"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "status",
+            "aliases": [],
+            "summary": "Cache usage and email alert status per API/tool/model",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "name",
+                "options": [],
+                "action": "_StoreAction",
+                "nargs": "?",
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "API profile name or alias (default: all reported APIs)"
+              },
+              {
+                "dest": "tool",
+                "options": [
+                  "--tool",
+                  "-t"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": [
+                  "claude",
+                  "codex",
+                  "cursor",
+                  "pi"
+                ],
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": null
+              },
+              {
+                "dest": "json",
+                "options": [
+                  "--json"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": null,
+                "suppress_default": true,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Output as JSON"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "check",
+            "aliases": [],
+            "summary": "Ping provider and refresh enabled flags",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "provider",
+                "options": [
+                  "--provider"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Provider ID to check (default: inference-hub or first configured)"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "default",
+            "aliases": [],
+            "summary": "Per-tool default API profile",
+            "hidden": false,
+            "description": null,
+            "arguments": [],
+            "groups": [],
+            "commands": [
+              {
+                "name": "set",
+                "aliases": [],
+                "summary": "Set default API for a tool",
+                "hidden": false,
+                "description": null,
+                "arguments": [
+                  {
+                    "dest": "name",
+                    "options": [],
+                    "action": "_StoreAction",
+                    "nargs": null,
+                    "required": true,
+                    "default": null,
+                    "suppress_default": false,
+                    "choices": null,
+                    "type": null,
+                    "metavar": null,
+                    "hidden": false,
+                    "help": "API profile name (e.g. deepseek-v4-pro)"
+                  },
+                  {
+                    "dest": "tool",
+                    "options": [
+                      "--tool",
+                      "-t"
+                    ],
+                    "action": "_StoreAction",
+                    "nargs": null,
+                    "required": true,
+                    "default": null,
+                    "suppress_default": false,
+                    "choices": [
+                      "claude",
+                      "codex",
+                      "pi"
+                    ],
+                    "type": null,
+                    "metavar": null,
+                    "hidden": false,
+                    "help": "Tool to configure (empty default uses the tool's own provider/login)"
+                  }
+                ],
+                "groups": [],
+                "commands": [],
+                "subcommand_dest": null
+              },
+              {
+                "name": "clear",
+                "aliases": [],
+                "summary": "Clear default API (use login)",
+                "hidden": false,
+                "description": null,
+                "arguments": [
+                  {
+                    "dest": "tool",
+                    "options": [
+                      "--tool",
+                      "-t"
+                    ],
+                    "action": "_StoreAction",
+                    "nargs": null,
+                    "required": true,
+                    "default": null,
+                    "suppress_default": false,
+                    "choices": [
+                      "claude",
+                      "codex",
+                      "pi"
+                    ],
+                    "type": null,
+                    "metavar": null,
+                    "hidden": false,
+                    "help": null
+                  }
+                ],
+                "groups": [],
+                "commands": [],
+                "subcommand_dest": null
+              },
+              {
+                "name": "show",
+                "aliases": [],
+                "summary": "Show per-tool default API settings",
+                "hidden": false,
+                "description": null,
+                "arguments": [
+                  {
+                    "dest": "json",
+                    "options": [
+                      "--json"
+                    ],
+                    "action": "_StoreTrueAction",
+                    "nargs": 0,
+                    "required": false,
+                    "default": false,
+                    "suppress_default": false,
+                    "choices": null,
+                    "type": null,
+                    "metavar": null,
+                    "hidden": false,
+                    "help": "Output as JSON"
+                  }
+                ],
+                "groups": [],
+                "commands": [],
+                "subcommand_dest": null
+              }
+            ],
+            "subcommand_dest": "default_cmd"
+          }
+        ],
+        "subcommand_dest": "api_cmd"
+      },
+      {
+        "name": "cron",
+        "aliases": [],
+        "summary": "Scheduled jobs and agent loops",
+        "hidden": false,
+        "description": null,
+        "arguments": [],
+        "groups": [],
+        "commands": [
+          {
+            "name": "add",
+            "aliases": [],
+            "summary": "Add a scheduled job",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "name",
+                "options": [
+                  "--name"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": true,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Unique job name"
+              },
+              {
+                "dest": "loop",
+                "options": [
+                  "--loop"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Persist as a per-agent prompt loop (not a host cron job)"
+              },
+              {
+                "dest": "owner",
+                "options": [
+                  "--owner"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Owner agent id/name (required with --loop)"
+              },
+              {
+                "dest": "prompt",
+                "options": [
+                  "--prompt"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Prompt text to send each fire (loop mode)"
+              },
+              {
+                "dest": "prompt_file",
+                "options": [
+                  "--prompt-file"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Read prompt from file (loop mode)"
+              },
+              {
+                "dest": "every",
+                "options": [
+                  "--every"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Interval (e.g. 30m, 2h)"
+              },
+              {
+                "dest": "daily",
+                "options": [
+                  "--daily"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Daily local time HH:MM"
+              },
+              {
+                "dest": "at_time",
+                "options": [
+                  "--at"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Absolute ISO timestamp for one-time job"
+              },
+              {
+                "dest": "in_dur",
+                "options": [
+                  "--in"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Delay from now (e.g. 45m) for one-time job"
+              },
+              {
+                "dest": "ttl_days",
+                "options": [
+                  "--ttl-days"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": "int",
+                "metavar": null,
+                "hidden": false,
+                "help": "Recycle after N days [default: config / 7]"
+              },
+              {
+                "dest": "expires_at",
+                "options": [
+                  "--expires-at"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Recycle at an absolute ISO timestamp"
+              },
+              {
+                "dest": "no_expire",
+                "options": [
+                  "--no-expire"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Job never auto-expires"
+              },
+              {
+                "dest": "max_attempts",
+                "options": [
+                  "--max-attempts"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": "int",
+                "metavar": null,
+                "hidden": false,
+                "help": "Recycle after N failed attempts [default: config / 3]"
+              },
+              {
+                "dest": "timeout",
+                "options": [
+                  "--timeout"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": "int",
+                "metavar": null,
+                "hidden": false,
+                "help": "Per-attempt timeout in seconds [default: 60]"
+              },
+              {
+                "dest": "cwd",
+                "options": [
+                  "--cwd"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Command working directory [default: current dir]"
+              },
+              {
+                "dest": "host",
+                "options": [
+                  "--host"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Execution host (or 'any') [default: current hostname]"
+              },
+              {
+                "dest": "shell_cmd",
+                "options": [
+                  "--shell"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Shell command (mutually exclusive with -- COMMAND...)"
+              },
+              {
+                "dest": "cmd_argv",
+                "options": [],
+                "action": "_StoreAction",
+                "nargs": "...",
+                "required": true,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "argv after `--` (preferred). Mutually exclusive with --shell."
+              }
+            ],
+            "groups": [
+              {
+                "required": true,
+                "arguments": [
+                  "every",
+                  "daily",
+                  "at_time",
+                  "in_dur"
+                ]
+              }
+            ],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "rm",
+            "aliases": [],
+            "summary": "Remove (and archive) a scheduled job",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "id_or_name",
+                "options": [],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": true,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Job id, id prefix, or exact name"
+              },
+              {
+                "dest": "loop",
+                "options": [
+                  "--loop"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Operate on the owner's agent loop file instead of host cron"
+              },
+              {
+                "dest": "owner",
+                "options": [
+                  "--owner"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Owner agent id/name (required with --loop)"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "list",
+            "aliases": [],
+            "summary": "List active cron jobs (repairs local scheduler if needed)",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "json_out",
+                "options": [
+                  "--json"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Emit machine-readable JSON instead of a table"
+              },
+              {
+                "dest": "loop",
+                "options": [
+                  "--loop"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "List per-agent loops (requires --owner)"
+              },
+              {
+                "dest": "owner",
+                "options": [
+                  "--owner"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Owner agent id/name (required with --loop)"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "tick",
+            "aliases": [],
+            "summary": "(internal) execute one scheduler pass",
+            "hidden": false,
+            "description": null,
+            "arguments": [],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "run",
+            "aliases": [],
+            "summary": "(internal) execute one previously queued run by id",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "run_id",
+                "options": [],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": true,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "run id from runs.jsonl (e.g. r9f31a2c0)"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          }
+        ],
+        "subcommand_dest": "cron_cmd"
+      },
+      {
+        "name": "server",
+        "aliases": [],
+        "summary": "Start, inspect or stop this user's local CAM Server",
+        "hidden": false,
+        "description": null,
+        "arguments": [
+          {
+            "dest": "server_action",
+            "options": [],
+            "action": "_StoreAction",
+            "nargs": "?",
+            "required": false,
+            "default": "start",
+            "suppress_default": false,
+            "choices": [
+              "start",
+              "status",
+              "stop",
+              "restart",
+              "update"
+            ],
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Default: start"
+          },
+          {
+            "dest": "bundle",
+            "options": [
+              "--bundle"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Matching CAM Server release bundle (first installation)"
+          },
+          {
+            "dest": "server_config",
+            "options": [
+              "--config"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Optional Server configuration path"
+          },
+          {
+            "dest": "server_tcp",
+            "options": [
+              "--tcp"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Enable managed mutual-TLS access on 0.0.0.0"
+          },
+          {
+            "dest": "server_tcp",
+            "options": [
+              "--no-tcp"
+            ],
+            "action": "_StoreFalseAction",
+            "nargs": 0,
+            "required": false,
+            "default": true,
+            "suppress_default": false,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Disable TCP; retain Unix socket access"
+          },
+          {
+            "dest": "tcp_port",
+            "options": [
+              "--tcp-port"
+            ],
+            "action": "_StoreAction",
+            "nargs": null,
+            "required": false,
+            "default": null,
+            "suppress_default": false,
+            "choices": null,
+            "type": "int",
+            "metavar": null,
+            "hidden": false,
+            "help": "High TCP port (0 selects and saves one)"
+          },
+          {
+            "dest": "json",
+            "options": [
+              "--json"
+            ],
+            "action": "_StoreTrueAction",
+            "nargs": 0,
+            "required": false,
+            "default": null,
+            "suppress_default": true,
+            "choices": null,
+            "type": null,
+            "metavar": null,
+            "hidden": false,
+            "help": "Credential-free JSON result"
+          }
+        ],
+        "groups": [
+          {
+            "required": false,
+            "arguments": [
+              "server_tcp",
+              "server_tcp"
+            ]
+          }
+        ],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "node",
+        "aliases": [],
+        "summary": "Add/list/sync Nodes (no TUI required)",
+        "hidden": false,
+        "description": null,
+        "arguments": [],
+        "groups": [],
+        "commands": [
+          {
+            "name": "add",
+            "aliases": [],
+            "summary": "Add, connect and sync a saved SSH Node",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "client_config",
+                "options": [
+                  "--client-config"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Existing CAM Client configuration (default: this host)"
+              },
+              {
+                "dest": "clientd",
+                "options": [
+                  "--clientd"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "cam-clientd executable for startup"
+              },
+              {
+                "dest": "json",
+                "options": [
+                  "--json"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": null,
+                "suppress_default": true,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": null
+              },
+              {
+                "dest": "host",
+                "options": [],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": true,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "SSH hostname or SSH config alias"
+              },
+              {
+                "dest": "name",
+                "options": [
+                  "--name"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Optional short Node name"
+              },
+              {
+                "dest": "port",
+                "options": [
+                  "--port"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": 22,
+                "suppress_default": false,
+                "choices": null,
+                "type": "int",
+                "metavar": null,
+                "hidden": false,
+                "help": null
+              },
+              {
+                "dest": "user",
+                "options": [
+                  "--user"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Optional SSH username"
+              },
+              {
+                "dest": "key",
+                "options": [
+                  "--key"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Optional local private-key path; never key contents"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "list",
+            "aliases": [],
+            "summary": "List saved Nodes",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "client_config",
+                "options": [
+                  "--client-config"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Existing CAM Client configuration (default: this host)"
+              },
+              {
+                "dest": "clientd",
+                "options": [
+                  "--clientd"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "cam-clientd executable for startup"
+              },
+              {
+                "dest": "json",
+                "options": [
+                  "--json"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": null,
+                "suppress_default": true,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": null
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "sync",
+            "aliases": [],
+            "summary": "Prepare/reconnect and sync one or all saved Nodes",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "client_config",
+                "options": [
+                  "--client-config"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Existing CAM Client configuration (default: this host)"
+              },
+              {
+                "dest": "clientd",
+                "options": [
+                  "--clientd"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "cam-clientd executable for startup"
+              },
+              {
+                "dest": "json",
+                "options": [
+                  "--json"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": null,
+                "suppress_default": true,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": null
+              },
+              {
+                "dest": "node",
+                "options": [],
+                "action": "_StoreAction",
+                "nargs": "?",
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Saved name/hostname/ID (default: all configured Nodes)"
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          }
+        ],
+        "subcommand_dest": "node_action"
+      },
+      {
+        "name": "version",
+        "aliases": [],
+        "summary": "Show version",
+        "hidden": false,
+        "description": null,
+        "arguments": [],
+        "groups": [],
+        "commands": [],
+        "subcommand_dest": null
+      },
+      {
+        "name": "skills",
+        "aliases": [],
+        "summary": "Manage official embedded skills",
+        "hidden": false,
+        "description": null,
+        "arguments": [],
+        "groups": [],
+        "commands": [
+          {
+            "name": "list",
+            "aliases": [],
+            "summary": "List available official skills",
+            "hidden": false,
+            "description": null,
+            "arguments": [],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          },
+          {
+            "name": "install",
+            "aliases": [],
+            "summary": "Install official skills into HOME for all supported tools",
+            "hidden": false,
+            "description": null,
+            "arguments": [
+              {
+                "dest": "tool",
+                "options": [
+                  "--tool"
+                ],
+                "action": "_StoreAction",
+                "nargs": null,
+                "required": false,
+                "default": null,
+                "suppress_default": false,
+                "choices": [
+                  "claude",
+                  "codex",
+                  "cursor",
+                  "pi",
+                  "devin"
+                ],
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Only install for this tool"
+              },
+              {
+                "dest": "force",
+                "options": [
+                  "--force"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": false,
+                "suppress_default": false,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": "Replace existing official skill copies, including customized ones"
+              },
+              {
+                "dest": "json",
+                "options": [
+                  "--json"
+                ],
+                "action": "_StoreTrueAction",
+                "nargs": 0,
+                "required": false,
+                "default": null,
+                "suppress_default": true,
+                "choices": null,
+                "type": null,
+                "metavar": null,
+                "hidden": false,
+                "help": null
+              }
+            ],
+            "groups": [],
+            "commands": [],
+            "subcommand_dest": null
+          }
+        ],
+        "subcommand_dest": "skills_cmd"
+      }
+    ],
+    "subcommand_dest": "command"
+  },
+  "internal_entrypoints": [
+    "_launch_worker",
+    "_monitor",
+    "_api_proxy",
+    "_cron_scheduler",
+    "_bind_codex_session",
+    "_tunnel_keep",
+    "--hub-drain"
+  ],
+  "preparse": [
+    "single-dash-long-option-guard",
+    "server-local-first",
+    "machine-tunnel",
+    "fleet-bridge",
+    "archive-bare-reference"
+  ],
+  "retired": [
+    "apply",
+    "machine",
+    "context",
+    "sync",
+    "db-migrate",
+    "probe"
+  ]
+}

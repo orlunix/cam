@@ -1,0 +1,225 @@
+{
+  "models": {
+    "claude-haiku-5.5": {
+      "context_window": 1000000,
+      "max_input_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "mode": "chat",
+      "route_count": 1,
+      "source": "model_info",
+      "supports_reasoning": true,
+      "supports_tools": true,
+      "supports_vision": true
+    },
+    "claude-opus-5.5": {
+      "context_window": 1000000,
+      "max_input_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "mode": "chat",
+      "route_count": 1,
+      "source": "model_info",
+      "supports_reasoning": true,
+      "supports_tools": true,
+      "supports_vision": true
+    },
+    "claude-sonnet-5.5": {
+      "context_window": 1000000,
+      "max_input_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "mode": "chat",
+      "route_count": 1,
+      "source": "model_info",
+      "supports_reasoning": true,
+      "supports_tools": true,
+      "supports_vision": true
+    },
+    "gpt-6-astra": {
+      "context_window": 1050000,
+      "max_input_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "mode": "responses",
+      "route_count": 1,
+      "source": "model_info",
+      "supports_reasoning": true,
+      "supports_tools": true,
+      "supports_vision": true
+    },
+    "gpt-6-luna": {
+      "context_window": 1050000,
+      "max_input_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "mode": "responses",
+      "route_count": 1,
+      "source": "model_info",
+      "supports_reasoning": true,
+      "supports_tools": true,
+      "supports_vision": true
+    },
+    "gpt-6-sol": {
+      "context_window": 1050000,
+      "max_input_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "mode": "responses",
+      "route_count": 1,
+      "source": "model_info",
+      "supports_reasoning": true,
+      "supports_tools": true,
+      "supports_vision": true
+    },
+    "gpt-6.1-sol": {
+      "context_window": 1050000,
+      "max_input_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "mode": "responses",
+      "route_count": 1,
+      "source": "model_info",
+      "supports_reasoning": true,
+      "supports_tools": true,
+      "supports_vision": true
+    },
+    "gpt-6.1-terra": {
+      "context_window": 922000,
+      "max_input_tokens": 922000,
+      "max_output_tokens": 128000,
+      "mode": "responses",
+      "route_count": 1,
+      "source": "model_info",
+      "supports_reasoning": true,
+      "supports_tools": true,
+      "supports_vision": true
+    },
+    "gemini-4-argon": {
+      "context_window": 1048576,
+      "max_input_tokens": 1048576,
+      "max_output_tokens": 1048576,
+      "mode": "chat",
+      "route_count": 1,
+      "source": "model_info",
+      "supports_reasoning": true,
+      "supports_tools": true,
+      "supports_vision": true
+    },
+    "provider/deepseek-ai/deepseek-v4-pro": {
+      "context_window": 1048576,
+      "max_input_tokens": 1048576,
+      "max_output_tokens": 384000,
+      "mode": "chat",
+      "route_count": 1,
+      "source": "model_info",
+      "supports_reasoning": true,
+      "supports_tools": true,
+      "supports_vision": false
+    },
+    "deepseek-v4.1-flash": {
+      "context_window": 1048576,
+      "max_input_tokens": 1048576,
+      "max_output_tokens": 1048576,
+      "mode": "chat",
+      "route_count": 1,
+      "source": "model_info",
+      "supports_reasoning": true
+    },
+    "provider/minimaxai/minimax-m3": {
+      "context_window": 1048576,
+      "max_input_tokens": 1048576,
+      "max_output_tokens": 131072,
+      "mode": "chat",
+      "route_count": 1,
+      "source": "model_info"
+    },
+    "provider/moonshotai/kimi-k3.1-pro": {
+      "context_window": 1000000,
+      "max_input_tokens": 1000000,
+      "max_output_tokens": 1048576,
+      "mode": "chat",
+      "route_count": 1,
+      "source": "model_info",
+      "supports_reasoning": true,
+      "supports_tools": true,
+      "supports_vision": true
+    },
+    "provider/nemotron-3-ultra": {
+      "context_window": 1048576,
+      "max_input_tokens": 1048576,
+      "max_output_tokens": 32768,
+      "mode": "chat",
+      "route_conflicts": {
+        "max_output_tokens": [
+          202800,
+          32768
+        ]
+      },
+      "route_count": 2,
+      "source": "model_info"
+    },
+    "nemotron-3.5-super": {
+      "context_window": 1048576,
+      "max_input_tokens": 1048576,
+      "max_output_tokens": 131072,
+      "mode": "chat",
+      "route_count": 1,
+      "source": "model_info"
+    },
+    "provider/qwen/qwen3.8-27b": {
+      "context_window": 229376,
+      "max_input_tokens": 229376,
+      "max_output_tokens": 32768,
+      "mode": "chat",
+      "route_count": 1,
+      "source": "model_info"
+    },
+    "qwen3.8-flash-next": {
+      "context_window": 1000000,
+      "max_input_tokens": 1000000,
+      "max_output_tokens": 32768,
+      "mode": "chat",
+      "route_count": 1,
+      "source": "model_info"
+    },
+    "provider/zai-org/glm-5.2": {
+      "context_window": 1048576,
+      "max_input_tokens": 1048576,
+      "max_output_tokens": 32768,
+      "mode": "chat",
+      "route_conflicts": {
+        "max_output_tokens": [
+          128000,
+          32768
+        ]
+      },
+      "route_count": 2,
+      "source": "model_info"
+    },
+    "provider/zai-org/glm-5.3": {
+      "context_window": 1048576,
+      "max_input_tokens": 1048576,
+      "max_output_tokens": 128000,
+      "mode": "chat",
+      "route_count": 1,
+      "source": "model_info",
+      "supports_reasoning": true,
+      "supports_tools": true
+    },
+    "glm-5.3-flash": {
+      "context_window": 1048576,
+      "max_input_tokens": 1048576,
+      "max_output_tokens": 128000,
+      "mode": "chat",
+      "route_count": 2,
+      "source": "model_info",
+      "supports_reasoning": true
+    },
+    "grok-4.7": {
+      "context_window": 500000,
+      "max_input_tokens": 500000,
+      "max_output_tokens": 500000,
+      "mode": "chat",
+      "route_count": 1,
+      "source": "model_info",
+      "supports_reasoning": true,
+      "supports_tools": true,
+      "supports_vision": true
+    }
+  },
+  "source": "authenticated IHUB /model/info; secret-free aggregated facts, 2026-11-23"
+}

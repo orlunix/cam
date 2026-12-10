@@ -1,0 +1,42 @@
+[package]
+name = "cam-tui"
+version = "0.1.20"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+test-harness = ["cam-server/test-harness"]
+
+[[example]]
+name = "router_test_client"
+required-features = ["test-harness"]
+
+[dependencies]
+cam-protocol = { path = "../cam-protocol" }
+cam-server = { path = "../cam-server" }
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+libc.workspace = true
+fs2.workspace = true
+rusqlite.workspace = true
+ratatui = "=0.24.0"
+crossterm = "=0.27.0"
+# 0.16.2 preserves ANSI faint; retain its Rust 1.70-compatible API.
+vt100 = "=0.16.2"
+base64 = "=0.21.7"
+unicode-width = "=0.1.11"
+# Keep the declared Rust 1.71 baseline; newer segmentation releases require 1.85.
+unicode-segmentation = "=1.10.1"
+
+[[bin]]
+name = "cam-tui"
+path = "src/main.rs"
+
+[[bin]]
+name = "cam-clientd"
+path = "src/daemon_main.rs"

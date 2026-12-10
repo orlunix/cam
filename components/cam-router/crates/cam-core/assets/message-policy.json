@@ -1,0 +1,15 @@
+{
+  "_MSG_PROMPT_CHARS": "❯›>",
+  "_MSG_TUI_PROMPT_PREFIXES": "❯›",
+  "_MSG_GENERIC_BUSY_RE": "esc to interrupt|⠋|⠙|⠹|⠸|⠼|⠴|⠦|⠧|⠇|⠏|◐|◓|◑|◒|(?:^|\\n)\\s*[^\\n]{0,40}\\b(?:Generating|Thinking|Working|Cooking|Brewing|Cogitating|Sautéing|Crunching|Smooshing|Compiling|Churning|Distilling)(?:…|\\.{3}|\\s+\\(\\d+s)",
+  "_MSG_HRULE_RE": "^[─━═-]{4,}$",
+  "_MSG_STATUS_BAR_RE": "^\\s{2,}\\S+(?:\\s\\S+)*\\s·\\s[~/.]\\S*\\s*$",
+  "usage": "usage: camc msg {send,wait,reply,read,show,list} ...\n  send <to> --text \"...\" [--no-wait] [--expect-reply]\n                                       send (block, or async with --no-wait;\n                                       --expect-reply tells receiver to use msg reply)\n  wait <msg_id> [--timeout N]          wait for reply to existing send\n  reply <msg_id> --text \"...\"          append a turn to a thread (V0 mailbox)\n  read [<msg_id>] [--next] [--mark] [--all] [--for L] [--json]\n                                       inbox listing / replay thread / next-unread\n  show <msg_id>                        show ledger history for a message\n  list [--for <to>]                    list recent messages\n",
+  "_MSG_SUBMIT_DELAY_DEFAULT": 0.5,
+  "_MSG_REPLY_INSTRUCTION": "\n\n[Reply via: camc msg reply %s -t \"<your final answer>\"]",
+  "_msg_wait_loop.poll": 5.0,
+  "_msg_wait_loop.stable_for": 4,
+  "_MSG_SCHEMA": "camc-msg/1",
+  "_msg_wait_ledger.poll": 2.0,
+  "fast_submit_delay": 0.15
+}

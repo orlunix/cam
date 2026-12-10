@@ -1,0 +1,34 @@
+#!/bin/sh
+# Dedicated Teams preview; preserve the ordinary CAM Client configuration.
+set -eu
+cam_team_entry=$(readlink -f -- "$0")
+cam_team_dir=${cam_team_entry%/*}
+
+# Help/version and an explicit settings directory have no setup side effects.
+for cam_team_arg in "$@"; do
+    case "$cam_team_arg" in
+        --teams-dir|--help|-h|help|--version|version)
+            exec "$cam_team_dir/cam-tui" "$@"
+            ;;
+    esac
+done
+
+: "${HOME:?cam-tui-team requires HOME}"
+cam_team_host=$(uname -n)
+cam_team_settings="$HOME/.config/cam-teams-preview/$cam_team_host"
+umask 077
+mkdir -p -- "$cam_team_settings"
+if [ ! -e "$cam_team_settings/teams-provider.json" ]; then
+    # Publish a complete configuration without overwriting another window's
+    # setup. The template contains an executable argv, never credentials.
+    cam_team_tmp=$(mktemp "$cam_team_settings/.provider.XXXXXX")
+    trap 'rm -f -- "$cam_team_tmp"' 0
+    trap 'exit 1' 1 2 15
+    cat "$cam_team_dir/production-provider.example.json" > "$cam_team_tmp"
+    if ! ln -- "$cam_team_tmp" "$cam_team_settings/teams-provider.json" 2>/dev/null; then
+        test -f "$cam_team_settings/teams-provider.json"
+    fi
+    rm -f -- "$cam_team_tmp"
+    trap - 0 1 2 15
+fi
+exec "$cam_team_dir/cam-tui" --teams-dir "$cam_team_settings" "$@"

@@ -1,0 +1,50 @@
+[workspace]
+members = ["crates/cam-json", "crates/cam-protocol", "crates/cam-core", "crates/camc", "crates/cam-server", "crates/cam-tui"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+rust-version = "1.71"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "=1.0.193", features = ["derive"] }
+serde_json = { version = "=1.0.108", features = ["arbitrary_precision", "raw_value"] }
+tokio = { version = "=1.35.1", features = ["rt-multi-thread", "macros", "net", "io-util", "io-std", "sync", "time", "signal", "process"] }
+rusqlite = { version = "=0.30.0", features = ["bundled"] }
+sha2 = "=0.10.8"
+uuid = { version = "=1.6.1", features = ["v4"] }
+chrono = { version = "=0.4.31", default-features = false, features = ["std"] }
+libc = "=0.2.169"
+fs2 = "=0.4.3"
+clap = { version = "=4.4.18", default-features = false, features = ["std", "help", "usage", "error-context", "string"] }
+md5 = "=0.7.0"
+toml = "=0.8.8"
+shell-words = "=1.1.0"
+regex = "=1.10.2"
+fancy-regex = "=0.13.0"
+# toml's broad indexmap range otherwise selects releases above our MSRV.
+indexmap = "=2.1.0"
+# Native API networking uses Rust TLS and the host certificate store. Avoid
+# default OpenSSL linkage so musl artifacts stay independent of host libraries.
+reqwest = { version = "=0.11.27", default-features = false, features = ["rustls-tls-manual-roots"] }
+hyper = { version = "=0.14.32", default-features = false, features = ["server", "http1", "tcp", "stream"] }
+httpdate = "=1.0.3"
+# Newer URL releases pull ICU above this workspace's Rust 1.71 baseline.
+url = "=2.4.1"
+# encoding_rs 0.8.42 switched to edition 2024; retain the supported MSRV.
+encoding_rs = "=0.8.35"
+openssl-probe = "=0.1.6"
+rustls-pemfile = "=1.0.4"
+rustls = { version = "=0.21.12", default-features = false }
+futures-util = { version = "=0.3.34", default-features = false, features = ["std"] }
+# Archive I/O uses pure Rust DEFLATE. Pin filetime below newer MSRV releases;
+# tar's metadata dependency is present even though we never extract to disk.
+tar = { version = "=0.4.40", default-features = false }
+flate2 = { version = "=1.0.35", default-features = false, features = ["rust_backend"] }
+filetime = "=0.2.23"
+
+[profile.release]
+lto = "thin"
+strip = true
+codegen-units = 1

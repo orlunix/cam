@@ -1,0 +1,23 @@
+# Pi startup trust is separate from ordinary runtime permission policy.
+
+[adapter]
+name = "pi"
+cursor_flag_support = false
+
+[launch]
+startup_wait = 180.0
+strip_ansi = true
+ready_pattern = "\\A(?![\\s\\S]*(?:Working|↑↓ navigate))[\\s\\S]*^─{10,}$"
+ready_flags = ["MULTILINE"]
+prompt_submit_delay = 0.5
+
+[[confirm]]
+# Accept only this workspace and only the initially selected Trust option.
+# Do not grant trust to a parent directory or match ordinary chat text.
+pattern = "^\\s*Trust project folder\\?\\s*$[\\s\\S]*?^\\s*→ Trust\\s*$"
+flags = ["MULTILINE"]
+response = ""
+send_enter = true
+
+[monitor]
+confirm_recent_lines = 128

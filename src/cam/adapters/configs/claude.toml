@@ -1,0 +1,97 @@
+# Claude Code adapter — interactive mode with managed autorun.
+#
+# Runs in interactive mode (not headless -p), with native autorun enabled
+# for both local and launcher-managed agents.
+# Permission prompts use numbered menus:
+#   "1. Yes  2. Yes, don't ask again  3. No" — send "1" without Enter.
+# Trust dialogs (v2.1+) use Ink select menus:
+#   "Enter to confirm · Esc to cancel" — just press Enter.
+#
+# TUI markers:
+#   Ready prompt:     ❯ (start of line)
+#   Tool call:        ● Read(...), ● Bash(...)
+#   Task summary:     ✻ Crunched for 1m 11s
+
+[adapter]
+name = "claude"
+display_name = "Claude Code"
+config_dir = ".claude"
+isolate_tool_home = false
+# Claude 2.1.314 draws its regular-screen input with the tmux cursor hidden.
+# Use the visible prompt; cursor_flag=0 does not identify a permission menu.
+cursor_flag_support = false
+
+[launch]
+# Use POSIX `env KEY=VAL prog…` prefix to disable Claude mouse handling and
+# alternate-screen use. tmux execs argv directly without a shell,
+# so this works identically under bash / zsh / csh / tcsh / fish / dash
+# login shells — /usr/bin/env is the single source of truth.
+command = ["env", "CLAUDE_CODE_DISABLE_MOUSE=1", "CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN=1", "claude"]
+# Used by every managed launch, including explicit local execution.
+launcher_autorun_args = ["--dangerously-skip-permissions"]
+prompt_after_launch = true
+startup_wait = 90.0
+strip_ansi = true
+
+# Bare input prompt OR placeholder hint — NOT Ink menus like "❯ 2. Yes".
+ready_pattern = "^[❯>](?!\\s*(?:\\d+\\.|No, exit|Yes, I (?:trust|accept)))"
+ready_flags = ["MULTILINE"]
+
+[[confirm]]
+# Numbered permission menu — "❯ 1. Yes" / "❯ 1. Allow". The cursor ❯
+# is what Ink draws when the menu is active and highlighting option 1.
+# Anchor: literal ❯ followed by whitespace then "1." then Yes/Allow.
+pattern = "^❯\\s+1\\.\\s*(Yes|Allow).*$"
+flags = ["IGNORECASE", "MULTILINE"]
+response = "1"
+send_enter = false
+
+# (2026-06-11 hot-fix) The generic y/n bracket rule
+#   "\(y/n\)|\[Y/n\]|\[y/N\]"
+# was REMOVED — modern Claude Code does not use bracket-y/n prompts,
+# it uses the numbered menus handled by the rules above. The legacy
+# rule false-fired on markdown discussions / scrollback prose
+# containing the literal bracket token. Also, src/camc_pkg/detection.py
+# now requires an input cursor (❯) to be visible before ANY rule may
+# fire — a second layer that protects the remaining rules.
+
+[[confirm]]
+# Multi-line paste confirmation: [Pasted text #1 +N lines]
+pattern = "Pasted text.*\\+\\d+ lines"
+response = ""
+send_enter = true
+
+[monitor]
+# Screen-bottom signals for definitive state detection (no other checks needed).
+# busy_pattern: agent is actively working (e.g. "Creating…", "Smooshing…")
+# Match: verb + 3 dots or Unicode ellipsis, at the start of a line (col 0).
+# The "3 dots or …" excludes URLs/filenames (promptengineering.org, testing.py).
+# The line-start anchor excludes indented sub-agent output and embedded prose.
+busy_pattern = "(?:^|\\n)\\S.*ing(?:…|\\.{3})"
+# done_pattern: task just finished (e.g. "Crunched for 36s", "Cogitated for 1m 8s")
+done_pattern = "ed\\s+for\\s+\\d+[smh]"
+confirm_cooldown = 5.0        # seconds between auto-confirm attempts
+confirm_recent_lines = 128
+confirm_sleep = 0.5           # sleep after sending confirmation
+health_check_interval = 15    # seconds between tmux alive checks
+idle_stable_seconds = 60      # normalized-content hash0 stable this long -> idle
+auto_exit = false             # finalize agent when task completes and idle confirmed
+exit_action = "kill_session"  # "kill_session", "send_exit", or "mark_only"
+exit_command = "/exit"        # command to send if exit_action = "send_exit"
+
+# Adapter-owned readiness (F-08). Tool-specific auth/version policy
+# lives here so each tool owns its rules in TOML instead of being
+# hardcoded in runtime_env._TOOL_SPECS. The launch command above uses
+# `env CLAUDE_CODE_DISABLE_MOUSE=1 CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN=1 claude ...` for shell-agnostic env
+# injection; readiness.binary disambiguates so the check resolves
+# `claude` itself, not /usr/bin/env.
+[readiness]
+binary = "claude"
+version_args = ["--version"]
+version_required = true
+version_timeout = 15
+install_hint = "npm install -g @anthropic-ai/claude-code"
+
+[[readiness.required_files]]
+path = "~/.claude.json"
+label = "Claude auth file"

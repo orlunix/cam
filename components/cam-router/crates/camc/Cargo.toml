@@ -1,0 +1,28 @@
+[package]
+name = "camc"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Native CAM Client (migration candidate)"
+
+[[bin]]
+name = "camc-rs"
+path = "src/main.rs"
+
+[dependencies]
+cam-core = { path = "../cam-core" }
+cam-json = { path = "../cam-json" }
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+tokio.workspace = true
+md5.workspace = true
+chrono = { workspace = true, features = ["clock"] }
+unicode-width = "=0.1.11"
+regex.workspace = true
+
+[dev-dependencies]
+uuid.workspace = true
+libc.workspace = true

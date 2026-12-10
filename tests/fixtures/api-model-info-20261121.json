@@ -1,0 +1,247 @@
+{
+  "data": [
+    {
+      "model_name": "claude-haiku-5.5",
+      "model_info": {
+        "mode": "chat",
+        "max_input_tokens": 1000000,
+        "max_output_tokens": 128000,
+        "supports_vision": true,
+        "supports_function_calling": true,
+        "supports_reasoning": true
+      }
+    },
+    {
+      "model_name": "claude-opus-5.5",
+      "model_info": {
+        "mode": "chat",
+        "max_input_tokens": 1000000,
+        "max_output_tokens": 128000,
+        "supports_vision": true,
+        "supports_function_calling": true,
+        "supports_reasoning": true
+      }
+    },
+    {
+      "model_name": "claude-sonnet-5.5",
+      "model_info": {
+        "mode": "chat",
+        "max_input_tokens": 1000000,
+        "max_output_tokens": 128000,
+        "supports_vision": true,
+        "supports_function_calling": true,
+        "supports_reasoning": true
+      }
+    },
+    {
+      "model_name": "provider/deepseek-ai/deepseek-v4-pro",
+      "model_info": {
+        "mode": "chat",
+        "max_input_tokens": 1048576,
+        "max_output_tokens": 384000,
+        "supports_vision": false,
+        "supports_function_calling": true,
+        "supports_reasoning": true
+      }
+    },
+    {
+      "model_name": "deepseek-v4.1-flash",
+      "model_info": {
+        "mode": "chat",
+        "supports_reasoning": true,
+        "max_input_tokens": 1048576,
+        "max_output_tokens": 1048576
+      }
+    },
+    {
+      "model_name": "gemini-4-argon",
+      "model_info": {
+        "mode": "chat",
+        "max_input_tokens": 1048576,
+        "max_output_tokens": 1048576,
+        "supports_vision": true,
+        "supports_function_calling": true,
+        "supports_reasoning": true
+      }
+    },
+    {
+      "model_name": "provider/zai-org/glm-5.2",
+      "model_info": {
+        "mode": "chat",
+        "max_input_tokens": 1048576,
+        "max_output_tokens": 128000
+      }
+    },
+    {
+      "model_name": "provider/zai-org/glm-5.2",
+      "model_info": {
+        "mode": "chat",
+        "max_input_tokens": 1048576,
+        "max_output_tokens": 32768
+      }
+    },
+    {
+      "model_name": "provider/zai-org/glm-5.3",
+      "model_info": {
+        "mode": "chat",
+        "supports_reasoning": true,
+        "supports_function_calling": true,
+        "max_input_tokens": 1048576,
+        "max_output_tokens": 128000
+      }
+    },
+    {
+      "model_name": "glm-5.3-flash",
+      "model_info": {
+        "mode": "chat",
+        "max_input_tokens": 1048576,
+        "max_output_tokens": 128000,
+        "supports_reasoning": true
+      }
+    },
+    {
+      "model_name": "glm-5.3-flash",
+      "model_info": {
+        "mode": "chat",
+        "supports_reasoning": true,
+        "max_input_tokens": 1048576,
+        "max_output_tokens": 128000
+      }
+    },
+    {
+      "model_name": "gpt-6-astra",
+      "model_info": {
+        "mode": "responses",
+        "max_input_tokens": 1050000,
+        "max_output_tokens": 128000,
+        "supports_vision": true,
+        "supports_function_calling": true,
+        "supports_reasoning": true
+      }
+    },
+    {
+      "model_name": "gpt-6-luna",
+      "model_info": {
+        "mode": "responses",
+        "max_input_tokens": 1050000,
+        "max_output_tokens": 128000,
+        "supports_vision": true,
+        "supports_function_calling": true,
+        "supports_reasoning": true
+      }
+    },
+    {
+      "model_name": "gpt-6-sol",
+      "model_info": {
+        "mode": "responses",
+        "max_input_tokens": 1050000,
+        "max_output_tokens": 128000,
+        "supports_vision": true,
+        "supports_function_calling": true,
+        "supports_reasoning": true
+      }
+    },
+    {
+      "model_name": "gpt-6.1-sol",
+      "model_info": {
+        "mode": "responses",
+        "max_input_tokens": 1050000,
+        "max_output_tokens": 128000,
+        "supports_vision": true,
+        "supports_function_calling": true,
+        "supports_reasoning": true
+      }
+    },
+    {
+      "model_name": "gpt-6.1-terra",
+      "model_info": {
+        "mode": "responses",
+        "max_input_tokens": 922000,
+        "max_output_tokens": 128000,
+        "supports_vision": true,
+        "supports_function_calling": true,
+        "supports_reasoning": true
+      }
+    },
+    {
+      "model_name": "grok-4.7",
+      "model_info": {
+        "mode": "chat",
+        "max_input_tokens": 500000,
+        "max_output_tokens": 500000,
+        "supports_vision": true,
+        "supports_function_calling": true,
+        "supports_reasoning": true
+      }
+    },
+    {
+      "model_name": "provider/moonshotai/kimi-k3",
+      "model_info": {
+        "mode": "chat",
+        "supports_reasoning": true,
+        "supports_function_calling": true,
+        "max_input_tokens": 1048576,
+        "max_output_tokens": 262144
+      }
+    },
+    {
+      "model_name": "provider/moonshotai/kimi-k3",
+      "model_info": {
+        "mode": "chat",
+        "max_input_tokens": 1048576,
+        "max_output_tokens": 262144
+      }
+    },
+    {
+      "model_name": "provider/minimaxai/minimax-m3",
+      "model_info": {
+        "mode": "chat",
+        "max_input_tokens": 1048576,
+        "max_output_tokens": 131072
+      }
+    },
+    {
+      "model_name": "provider/nemotron-3-ultra",
+      "model_info": {
+        "mode": "chat",
+        "max_input_tokens": 1048576,
+        "max_output_tokens": 32768
+      }
+    },
+    {
+      "model_name": "provider/nemotron-3-ultra",
+      "model_info": {
+        "mode": "chat",
+        "max_input_tokens": 1048576,
+        "max_output_tokens": 202800
+      }
+    },
+    {
+      "model_name": "nemotron-3.5-super",
+      "model_info": {
+        "mode": "chat",
+        "max_input_tokens": 1048576,
+        "max_output_tokens": 131072
+      }
+    },
+    {
+      "model_name": "provider/qwen/qwen3.8-27b",
+      "model_info": {
+        "mode": "chat",
+        "max_input_tokens": 229376,
+        "max_output_tokens": 32768
+      }
+    },
+    {
+      "model_name": "qwen3.8-flash-next",
+      "model_info": {
+        "mode": "chat",
+        "max_output_tokens": 32768,
+        "max_input_tokens": 1000000,
+        "supports_vision": null,
+        "supports_function_calling": null,
+        "supports_reasoning": null
+      }
+    }
+  ]
+}

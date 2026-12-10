@@ -1,0 +1,12 @@
+stages: [check]
+source-checks:
+  image: python:3.12
+  stage: check
+  script:
+    - python scripts/check_public_tree.py
+    - python scripts/build_artifacts.py
+    - python dist/camc version
+    - python -m compileall -q src scripts
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'

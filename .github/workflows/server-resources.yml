@@ -1,0 +1,31 @@
+name: Canonical client resources
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  resources:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_BUILD_JOBS: '2'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+      - run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: python scripts/check_public_tree.py
+      - run: python scripts/build_artifacts.py --output out/client-resources
+      - name: Build portable Server
+        working-directory: components/cam-router
+        run: cargo build --release --locked --target x86_64-unknown-linux-musl -p cam-server
+      - name: Package matching SDK and Server
+        run: python components/cam-router/scripts/package-server-python.py components/cam-router/target/x86_64-unknown-linux-musl/release/cam-server out/client-resources/cam-server.bundle out/client-resources/camc
+      - uses: actions/upload-artifact@v7
+        with:
+          name: canonical-client-resources
+          path: out/client-resources/
+          if-no-files-found: error

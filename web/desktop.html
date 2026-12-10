@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src *; frame-src http://127.0.0.1:* http://localhost:*;">
+  <title>CAM Desktop</title>
+  <meta name="cam-version" content="v0.64.0">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/style.css?v=0.64.0">
+  <link rel="stylesheet" href="css/desktop.css?v=0.64.7">
+  <link rel="stylesheet" href="vendor/xterm/xterm.css?v=0.64.0">
+  <!-- CAM-DESK-TERM-002: xterm UMD bundles expose window.Terminal,
+       window.FitAddon, and window.SerializeAddon. Loaded before any
+       module so agent-console.js / terminal-mount.js see them at mount
+       time. SerializeAddon (CAM-DESK-TERM-FS) snapshots scrollback on
+       LRU eviction and restores it on reopen. -->
+  <script src="vendor/xterm/xterm.js?v=0.64.0"></script>
+  <script src="vendor/xterm/addon-fit.js?v=0.64.0"></script>
+  <script src="vendor/xterm/addon-serialize.js?v=0.64.0"></script>
+  <!-- Markdown preview pipeline (agent Browse mode): vendored marked +
+       DOMPurify expose window.marked / window.DOMPurify. -->
+  <script src="vendor/marked/marked.min.js?v=0.68.0"></script>
+  <script src="vendor/dompurify/purify.min.js?v=0.68.0"></script>
+  <link rel="modulepreload" href="js/api.js?v=0.66.1">
+  <link rel="modulepreload" href="js/state.js?v=0.64.0">
+  <link rel="modulepreload" href="js/desktop/app.js?v=0.66.4">
+  <link rel="modulepreload" href="js/desktop/shell.js?v=0.65.1">
+  <link rel="modulepreload" href="js/desktop/agent-console.js?v=0.68.3">
+  <link rel="modulepreload" href="js/desktop/settings-mode.js?v=0.64.2">
+  <link rel="modulepreload" href="js/desktop/start-agent-mode.js?v=0.64.1">
+  <link rel="modulepreload" href="js/desktop/nodes-mode.js?v=0.64.0">
+  <link rel="modulepreload" href="js/desktop/bots-mode.js?v=0.64.0">
+</head>
+<body class="desktop">
+  <div id="desktop-app" class="desktop-layout">
+    <aside id="sidebar" class="desktop-sidebar">
+      <div class="sidebar-header">
+        <img class="sidebar-logo-img" src="assets/icon-192.png" alt="CAM logo"
+             width="20" height="20">
+        <span class="sidebar-logo">CAM</span>
+        <span class="sidebar-sub">Desktop</span>
+      </div>
+
+      <nav class="mode-nav" id="mode-nav" aria-label="Workspace modes">
+        <button class="mode-nav-btn" data-mode="agents" aria-pressed="true">
+          <span class="mode-nav-icon">&#9632;</span>
+          <span class="mode-nav-label">Agents</span>
+        </button>
+        <button class="mode-nav-btn" data-mode="start" aria-pressed="false">
+          <span class="mode-nav-icon">+</span>
+          <span class="mode-nav-label">Start</span>
+        </button>
+        <button class="mode-nav-btn" data-mode="settings" aria-pressed="false">
+          <span class="mode-nav-icon">&#9881;</span>
+          <span class="mode-nav-label">Settings</span>
+        </button>
+        <button class="mode-nav-btn" data-mode="nodes" aria-pressed="false">
+          <span class="mode-nav-icon">&#9635;</span>
+          <span class="mode-nav-label">Nodes</span>
+        </button>
+        <!-- Skills 是 Extensions 的内置扩展（iframe view）——不再是
+             app mode，无导航入口，从 Extensions 页 Open 进入。 -->
+        <button class="mode-nav-btn" data-mode="extensions" aria-pressed="false">
+          <span class="mode-nav-icon">&#10070;</span>
+          <span class="mode-nav-label">Extensions</span>
+        </button>
+        <!-- UNFINISHED-HIDDEN(bots): Bots mode hidden pending completion.
+             Also blocked in web/js/desktop/app.js (HIDDEN_MODES). See
+             apps/cam-desktop/FIXES-UNFINISHED-UI.md. -->
+        <button class="mode-nav-btn" data-mode="bots" aria-pressed="false" hidden>
+          <span class="mode-nav-icon">&#9670;</span>
+          <span class="mode-nav-label">Bots</span>
+        </button>
+        <!-- Todos 同样是 Extensions 的内置扩展（iframe view）——不再是
+             app mode，无导航入口，从 Extensions 页 Open 进入。 -->
+      </nav>
+
+      <div class="conn-bar" id="conn-bar"
+        title="Edit connection in Settings mode">
+        <span class="conn-dot disconnected" id="conn-status"></span>
+        <span class="conn-label" id="conn-label">disconnected</span>
+        <button type="button" class="conn-reload-btn" id="app-reload-btn"
+          title="Reload app (resets connections, keeps your data)">&#x21bb;</button>
+      </div>
+
+      <div class="sidebar-mode-content" id="sidebar-agents-content">
+        <header class="sidebar-section-header">
+          <h2 class="sidebar-section-title">Projects</h2>
+          <button type="button" class="sidebar-section-menu-btn"
+                  id="agents-menu-btn"
+                  aria-haspopup="true" aria-expanded="false"
+                  aria-controls="agents-menu-popover"
+                  title="Filter & sort">
+            <span aria-hidden="true">&#x22EF;</span>
+            <span class="sr-only">Filter and sort options</span>
+          </button>
+        </header>
+        <div class="sidebar-filter-chips" id="agents-filter-chips" hidden
+             aria-label="Active filters and sort"></div>
+        <div class="sidebar-popover" id="agents-menu-popover" hidden
+             role="menu" aria-labelledby="agents-menu-btn">
+          <div class="popover-section">
+            <h3 class="popover-section-title">Filter</h3>
+            <label class="popover-row">
+              <span class="popover-label">Tag</span>
+              <select id="filter-tag" class="filter-select">
+                <option value="">All tags</option>
+              </select>
+            </label>
+            <label class="popover-row">
+              <span class="popover-label">Status</span>
+              <select id="filter-status" class="filter-select">
+                <option value="">All status</option>
+                <option value="running">Running</option>
+                <option value="alive">Alive</option>
+                <option value="idle">Idle</option>
+                <option value="dead">Dead</option>
+                <option value="starting">Starting</option>
+                <option value="pending">Pending</option>
+                <option value="stopped">Stopped</option>
+                <option value="completed">Completed</option>
+                <option value="failed">Failed</option>
+                <option value="killed">Killed</option>
+              </select>
+            </label>
+            <label class="popover-row">
+              <span class="popover-label">Tool</span>
+              <select id="filter-tool" class="filter-select">
+                <option value="">All tools</option>
+              </select>
+            </label>
+            <label class="popover-row">
+              <span class="popover-label">Node</span>
+              <select id="filter-machine" class="filter-select">
+                <option value="">All nodes</option>
+              </select>
+            </label>
+          </div>
+          <div class="popover-section">
+            <h3 class="popover-section-title">Sort by</h3>
+            <label class="popover-row">
+              <span class="popover-label">Field</span>
+              <select id="sort-field" class="filter-select">
+                <option value="user_activity">User activity</option>
+                <option value="created">Created</option>
+                <option value="name">Name</option>
+              </select>
+            </label>
+            <label class="popover-row">
+              <span class="popover-label">Direction</span>
+              <select id="sort-dir" class="filter-select">
+                <option value="desc">Descending</option>
+                <option value="asc">Ascending</option>
+              </select>
+            </label>
+          </div>
+          <div class="popover-footer">
+            <button type="button" class="popover-clear"
+                    id="agents-menu-clear">Clear filters</button>
+          </div>
+        </div>
+        <div class="agent-list-wrap" id="agent-list-wrap">
+          <div class="empty-state">Connecting…</div>
+        </div>
+      </div>
+
+      <div class="sidebar-mode-content" id="sidebar-settings-content" hidden>
+        <div class="sidebar-help">
+          Configure how CAM Desktop reaches CAM. <strong>Direct</strong>
+          runs an app-managed CAM Hub on this machine and connects to it
+          on loopback; the Hub manages all remote nodes. <strong>Relay</strong>
+          connects to an existing Hub through a relay endpoint.
+        </div>
+      </div>
+    </aside>
+
+    <main id="main" class="desktop-main">
+      <!-- Agents mode -->
+      <section class="mode-panel" id="mode-agents" data-mode="agents">
+        <div class="agent-header" id="agent-header">
+          <div class="agent-header-title" id="agent-header-title">No agent selected</div>
+          <div class="agent-header-meta" id="agent-header-meta"></div>
+          <div class="agent-header-tools">
+            <div class="output-mode-toggle" role="group" aria-label="Output mode">
+              <button type="button" class="output-mode-btn" data-mode="plain" aria-pressed="true">Plain</button>
+              <button type="button" class="output-mode-btn" data-mode="rich"  aria-pressed="false">Rich</button>
+              <button type="button" class="output-mode-btn" data-mode="terminal" aria-pressed="false" title="Interactive attach via SSH">Terminal</button>
+              <button type="button" class="output-mode-btn" data-mode="browse"   aria-pressed="false" title="Browse the agent's workspace (read-only)">Browse</button>
+            </div>
+            <div class="agent-ext-wrap">
+              <button type="button" class="output-mode-btn" id="agent-ext-btn"
+                title="Open an extension for this agent">Ext&#9662;</button>
+              <div class="agent-ext-menu" id="agent-ext-menu" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div class="agent-settings-panel" id="agent-settings-panel" hidden>
+          <div class="settings-header agent-settings-header">
+            <button type="button" class="btn-secondary agent-settings-back" id="agent-settings-back">Back to agent</button>
+            <div class="agent-settings-heading">
+              <h2 id="agent-settings-title">Agent Settings</h2>
+              <p class="settings-help" id="agent-settings-meta"></p>
+            </div>
+          </div>
+          <div class="settings-tabs agent-settings-tabs" role="tablist" aria-label="Agent settings tabs">
+            <button type="button" class="settings-tab" data-agent-settings-tab="attributes" aria-pressed="true">Attributes</button>
+            <button type="button" class="settings-tab" data-agent-settings-tab="system-prompt" aria-pressed="false">System Prompt</button>
+            <button type="button" class="settings-tab" data-agent-settings-tab="automation" aria-pressed="false">Automation</button>
+            <!-- UNFINISHED-HIDDEN(workflow-tab): Workflow tab hidden pending
+                 completion. Also excluded from the tab whitelist in
+                 web/js/desktop/shell.js. See apps/cam-desktop/FIXES-UNFINISHED-UI.md. -->
+            <button type="button" class="settings-tab" data-agent-settings-tab="workflow" aria-pressed="false" hidden>Workflow</button>
+          </div>
+          <div class="settings-form-pane agent-settings-form-pane">
+            <div class="settings-tab-panel" id="agent-settings-tab-attributes" data-agent-settings-panel="attributes">
+              <section class="settings-section">
+                <h3>Attributes</h3>
+                <label>Name
+                  <input type="text" id="agent-settings-name" maxlength="128" autocomplete="off">
+                </label>
+                <label class="form-checkbox">
+                  <input type="checkbox" id="agent-settings-auto-confirm">
+                  <span>Auto-confirm prompts</span>
+                </label>
+                <label class="form-checkbox">
+                  <input type="checkbox" id="agent-settings-terminal-tabs">
+                  <span>Terminal tabs (tmux windows)</span>
+                  <span class="form-hint">Experimental: show a tab strip for
+                    this agent's tmux windows in Terminal mode. On by
+                    default and hidden silently when tmux controls are
+                    unavailable — uncheck to opt out for this agent.</span>
+                </label>
+                <label>Tags
+                  <input type="text" id="agent-settings-tags" placeholder="tag1, tag2" autocomplete="off">
+                </label>
+                <p class="form-hint">Tags use letters, digits, dot, colon, underscore, or dash (up to 64 characters). Separate multiple tags with commas.</p>
+                <div class="settings-actions agent-settings-actions">
+                  <button type="button" class="btn-primary" id="agent-settings-save">Save Attributes</button>
+                  <button type="button" class="btn-secondary" id="agent-settings-reset">Reset</button>
+                </div>
+                <div class="settings-status" id="agent-settings-status" aria-live="polite"></div>
+              </section>
+            </div>
+
+            <div class="settings-tab-panel" id="agent-settings-tab-system-prompt" data-agent-settings-panel="system-prompt" hidden>
+              <section class="settings-section agent-system-prompt-section">
+                <div class="agent-system-prompt-target">
+                  <div>
+                    <h3>System Prompt</h3>
+                    <p class="form-hint" id="agent-system-prompt-target">Select an agent to load its prompt file.</p>
+                  </div>
+                  <button type="button" class="btn-secondary" id="agent-system-prompt-reload">Reload</button>
+                </div>
+                <label>Prompt
+                  <textarea id="agent-system-prompt-text" rows="14" placeholder="Agent-specific instructions for AGENTS.md / CLAUDE.md." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+                </label>
+                <p class="form-hint">Only the <code>camc:&lt;agent-id&gt;</code> block is changed. Empty prompt removes the block.</p>
+                <div class="settings-actions agent-settings-actions">
+                  <button type="button" class="btn-primary" id="agent-system-prompt-save">Save</button>
+                  <button type="button" class="btn-secondary" id="agent-system-prompt-reset">Reset</button>
+                  <button type="button" class="btn-secondary" id="agent-system-prompt-clear">Clear</button>
+                </div>
+                <div class="settings-status" id="agent-system-prompt-status" aria-live="polite"></div>
+              </section>
+            </div>
+            <div class="settings-tab-panel" id="agent-settings-tab-workflow" data-agent-settings-panel="workflow" hidden>
+              <section class="settings-section agent-workflow-section">
+                <div class="agent-workflow-card agent-workflow-target">
+                  <div>
+                    <h3>Workflow</h3>
+                    <p class="form-hint" id="agent-workflow-target">Select an agent to load workflow.yaml from its workspace.</p>
+                  </div>
+                  <div class="agent-workflow-template-row">
+                    <label>Workflow template
+                      <select id="agent-workflow-template"></select>
+                    </label>
+                    <button type="button" class="btn-secondary btn-sm" id="agent-workflow-apply-template">Apply template</button>
+                  </div>
+                  <details class="template-manage" id="agent-wf-tpl-manage">
+                    <summary>Manage workflow templates</summary>
+                    <ul id="agent-wf-tpl-list" class="template-list"></ul>
+                    <div class="template-add-form">
+                      <label>Label<input type="text" id="agent-wf-tpl-label" placeholder="My pipeline" autocomplete="off"></label>
+                      <label>Hint<textarea id="agent-wf-tpl-hint" rows="2"></textarea></label>
+                      <button type="button" class="btn-secondary btn-sm" id="agent-wf-tpl-save-current">Save current workflow as template</button>
+                    </div>
+                  </details>
+                  <div class="agent-workflow-actions">
+                    <div class="output-mode-toggle agent-workflow-view-toggle" role="group" aria-label="Workflow view">
+                      <button type="button" class="output-mode-btn" data-agent-workflow-view="visual" aria-pressed="true">Visual</button>
+                      <button type="button" class="output-mode-btn" data-agent-workflow-view="raw" aria-pressed="false">Raw YAML</button>
+                    </div>
+                    <button type="button" class="btn-secondary" id="agent-workflow-refresh">Refresh</button>
+                    <button type="button" class="btn-secondary" id="agent-workflow-validate">Validate</button>
+                    <button type="button" class="btn-secondary" id="agent-workflow-add">Add node</button>
+                    <button type="button" class="btn-primary" id="agent-workflow-save">Save</button>
+                    <button type="button" class="btn-secondary" id="agent-workflow-expand">Expand all</button>
+                    <button type="button" class="btn-secondary" id="agent-workflow-collapse">Collapse all</button>
+                  </div>
+                </div>
+                <div class="settings-status" id="agent-workflow-status" aria-live="polite"></div>
+                <div class="agent-workflow-visual" id="agent-workflow-visual">
+                  <div class="agent-workflow-card agent-workflow-summary" id="agent-workflow-summary"></div>
+                  <div class="agent-workflow-cards" id="agent-workflow-cards"></div>
+                </div>
+                <textarea class="agent-workflow-raw" id="agent-workflow-raw" spellcheck="false" hidden></textarea>
+              </section>
+            </div>
+            <div class="settings-tab-panel" id="agent-settings-tab-automation" data-agent-settings-panel="automation" hidden>
+              <section class="settings-section agent-cron-section">
+                <div class="agent-cron-card agent-cron-target">
+                  <div>
+                    <h3>Automation</h3>
+                    <p class="form-hint" id="agent-cron-target">Select an agent to manage loops and node-local cron jobs.</p>
+                  </div>
+                  <button type="button" class="btn-secondary" id="agent-cron-refresh">Refresh</button>
+                </div>
+                <div class="agent-cron-card">
+                  <div class="agent-cron-card-head">
+                    <h4>Add automation</h4>
+                    <span class="form-hint">Choose whether to prompt this agent or run a host command.</span>
+                  </div>
+                  <div class="agent-cron-type" role="group" aria-label="Automation type">
+                    <label>
+                      <input type="radio" name="agent-cron-type" value="loop" checked>
+                      <span>
+                        <strong>Agent loop</strong>
+                        <small>Send prompt text to this agent when idle.</small>
+                      </span>
+                    </label>
+                    <label>
+                      <input type="radio" name="agent-cron-type" value="cron">
+                      <span>
+                        <strong>Host cron</strong>
+                        <small>Run a shell command on this node.</small>
+                      </span>
+                    </label>
+                  </div>
+                  <label id="agent-cron-template-wrap">Loop template
+                    <select id="agent-cron-template"></select>
+                    <span class="form-hint" id="agent-cron-template-hint"></span>
+                  </label>
+                  <details class="template-manage" id="agent-loop-tpl-manage">
+                    <summary>Manage loop templates</summary>
+                    <p class="form-hint">Built-in templates cannot be deleted. ★ = custom (this device).</p>
+                    <ul id="agent-loop-tpl-list" class="template-list"></ul>
+                    <div class="template-add-form">
+                      <h5>Add custom template</h5>
+                      <label>Label<input type="text" id="agent-loop-tpl-label" placeholder="My review nudge" autocomplete="off"></label>
+                      <label>Hint<textarea id="agent-loop-tpl-hint" rows="2"></textarea></label>
+                      <label>Kind<select id="agent-loop-tpl-kind">
+                        <option value="static">Static prompt</option>
+                        <option value="progress-review">Progress review (dynamic)</option>
+                        <option value="continue-work">Continue work (dynamic)</option>
+                      </select></label>
+                      <label id="agent-loop-tpl-body-wrap">Prompt<textarea id="agent-loop-tpl-body" rows="4" placeholder="{{goal}} {{checklist}} {{verify}}"></textarea></label>
+                      <label>Default schedule<input type="text" id="agent-loop-tpl-sched" value="10m"></label>
+                      <button type="button" class="btn-secondary btn-sm" id="agent-loop-tpl-save">Save template</button>
+                    </div>
+                  </details>
+                  <div class="agent-cron-grid">
+                    <label>Name
+                      <input type="text" id="agent-cron-name" placeholder="daily-review" autocomplete="off">
+                    </label>
+                    <label>Schedule
+                      <select id="agent-cron-schedule-type">
+                        <option value="every">Every</option>
+                        <option value="daily">Daily</option>
+                        <option value="in">In</option>
+                        <option value="at">At</option>
+                      </select>
+                    </label>
+                    <label>Value
+                      <input type="text" id="agent-cron-schedule-value" placeholder="30m" autocomplete="off">
+                    </label>
+                    <label>Timeout seconds
+                      <input type="number" id="agent-cron-timeout" min="5" max="3600" step="5" value="60">
+                    </label>
+                    <label>Max attempts
+                      <input type="number" id="agent-cron-attempts" min="1" max="20" step="1" value="3">
+                    </label>
+                    <label>TTL days
+                      <input type="number" id="agent-cron-ttl" min="1" max="3650" step="1" value="7">
+                    </label>
+                  </div>
+                  <label id="agent-cron-text-label">Prompt
+                    <textarea id="agent-cron-text" rows="4" placeholder="review latest changes and report blockers"></textarea>
+                  </label>
+                  <label id="agent-cron-cwd-label" hidden>Working directory
+                    <input type="text" id="agent-cron-cwd" autocomplete="off">
+                  </label>
+                  <label class="form-checkbox">
+                    <input type="checkbox" id="agent-cron-no-expire">
+                    <span>No automatic expiry</span>
+                  </label>
+                  <div class="settings-actions agent-settings-actions">
+                    <button type="button" class="btn-primary" id="agent-cron-add">Add loop</button>
+                  </div>
+                  <div class="settings-status" id="agent-cron-status" aria-live="polite"></div>
+                </div>
+                <div class="agent-cron-list" id="agent-cron-list"></div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <div class="agent-output-wrap">
+          <pre class="agent-output"      id="agent-output" tabindex="0" aria-label="Agent output"></pre>
+          <pre class="agent-output-rich" id="agent-output-rich" tabindex="0" aria-label="Agent rich output" hidden></pre>
+          <div class="agent-terminal" id="agent-terminal" tabindex="0" aria-label="Agent terminal" hidden></div>
+          <div class="agent-browse" id="agent-browse" aria-label="Agent workspace browser" hidden>
+            <div class="agent-browse-list" id="agent-browse-list">
+              <div class="agent-browse-breadcrumb" id="agent-browse-breadcrumb" aria-label="Workspace breadcrumb"></div>
+              <div class="agent-browse-entries" id="agent-browse-entries">
+                <div class="empty-state">Select an agent to browse its workspace.</div>
+              </div>
+              <div class="agent-browse-status" id="agent-browse-status" aria-live="polite"></div>
+            </div>
+            <div class="agent-browse-preview" id="agent-browse-preview">
+              <div class="agent-browse-preview-header">
+                <span class="agent-browse-preview-name" id="agent-browse-preview-name">No file selected</span>
+                <span class="agent-browse-preview-size" id="agent-browse-preview-size"></span>
+                <button type="button" class="output-mode-btn" id="agent-browse-download"
+                        title="Download this file" hidden>Download</button>
+                <div class="agent-browse-preview-mode-toggle"
+                     id="agent-browse-preview-mode-toggle"
+                     role="group" aria-label="Markdown view mode" hidden>
+                  <button type="button" class="output-mode-btn agent-browse-md-btn"
+                          data-md-mode="preview" aria-pressed="true">Preview</button>
+                  <button type="button" class="output-mode-btn agent-browse-md-btn"
+                          data-md-mode="raw"     aria-pressed="false">Raw</button>
+                </div>
+              </div>
+              <pre class="agent-browse-preview-body" id="agent-browse-preview-body" tabindex="0"></pre>
+              <div class="agent-browse-preview-md"  id="agent-browse-preview-md"   tabindex="0" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div class="agent-composer" id="agent-composer">
+          <div class="quick-keys">
+            <button class="btn-quick" data-input="y" title="Type y">y</button>
+            <button class="btn-quick" data-input="n" title="Type n">n</button>
+            <button class="btn-quick" data-input="1" title="Type 1">1</button>
+            <button class="btn-quick" data-input="2" title="Type 2">2</button>
+            <button class="btn-quick" data-input="3" title="Type 3">3</button>
+            <button class="btn-quick" data-input="4" title="Type 4">4</button>
+            <button class="btn-quick" data-key="Enter" title="Enter">&#8629;</button>
+            <button class="btn-quick" data-key="Escape" title="Escape">Esc</button>
+            <button class="btn-quick" data-key="C-c" title="Ctrl-C">^C</button>
+            <button class="btn-quick" data-key="BSpace" title="Backspace">&#9003;</button>
+            <button class="btn-quick" data-key="Tab" title="Tab">Tab</button>
+            <button class="btn-quick btn-quick-expand" id="expand-keys" title="More keys" aria-expanded="false">...</button>
+          </div>
+          <div class="quick-actions-extra hidden" id="extra-keys">
+            <div class="quick-row">
+              <button class="btn-quick" data-key="BTab" title="Shift-Tab">S-Tab</button>
+              <button class="btn-quick" data-key="DC" title="Delete">Del</button>
+              <button class="btn-quick" data-key="Left" title="Left">&larr;</button>
+              <button class="btn-quick" data-key="Up" title="Up">&uarr;</button>
+              <button class="btn-quick" data-key="Down" title="Down">&darr;</button>
+              <button class="btn-quick" data-key="Right" title="Right">&rarr;</button>
+              <button class="btn-quick" data-key="Home" title="Home">Home</button>
+              <button class="btn-quick" data-key="End" title="End">End</button>
+            </div>
+            <div class="quick-row">
+              <button class="btn-quick" data-key="PPage" title="Page Up">PgUp</button>
+              <button class="btn-quick" data-key="NPage" title="Page Down">PgDn</button>
+              <button class="btn-quick" data-input="/" title="Type /">/</button>
+              <button class="btn-quick" data-input="~" title="Type ~">~</button>
+              <button class="btn-quick" data-input="@" title="Type @">@</button>
+              <button class="btn-quick" data-input="*" title="Type *">*</button>
+              <button class="btn-quick" data-input="$" title="Type $">$</button>
+              <button class="btn-quick" data-input="{" title="Type {">{</button>
+            </div>
+            <div class="quick-row">
+              <button class="btn-quick" data-input="}" title="Type }">}</button>
+              <button class="btn-quick" data-input="[" title="Type [">[</button>
+              <button class="btn-quick" data-input="]" title="Type ]">]</button>
+              <button class="btn-quick" data-input="|" title="Type |">|</button>
+              <button class="btn-quick" data-input="-" title="Type -">-</button>
+              <button class="btn-quick" data-input="_" title="Type _">_</button>
+              <button class="btn-quick" data-input="?" title="Type ?">?</button>
+              <button class="btn-quick" data-input="." title="Type .">.</button>
+            </div>
+          </div>
+          <div class="composer-row">
+            <button class="btn-attach" id="composer-attach"
+              title="Attach a file or image to the selected agent" disabled
+              aria-label="Attach file or image">&#128206;</button>
+            <input type="file" id="composer-file-input" hidden>
+            <textarea id="composer-input"
+              class="composer-input"
+              rows="2"
+              placeholder="Send input to selected agent…  (Enter to send, Shift+Enter for newline)"
+              autocomplete="off" autocorrect="off" autocapitalize="off"
+              spellcheck="false"></textarea>
+            <button class="btn-primary" id="composer-send">Send</button>
+          </div>
+          <div class="composer-upload-status" id="composer-upload-status" hidden aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Settings mode — active connection modes are Direct (app-managed
+           local Hub, CAM-DESK-DIRECT-010..019) and Relay (external relay,
+           CAM-DESK-REMOTE-012). No separate Local tab. -->
+      <section class="mode-panel" id="mode-settings" data-mode="settings" hidden>
+        <div class="settings-header">
+          <h2>Settings</h2>
+          <p class="settings-help">
+            Choose how CAM Desktop reaches CAM. <strong>Direct</strong>
+            starts an app-managed CAM Hub on this machine and connects
+            to it on loopback — the Hub manages your remote nodes. Use
+            <strong>Relay</strong> when an existing CAM Hub is reachable
+            only through a relay endpoint.
+          </p>
+        </div>
+
+        <div class="settings-tabs" role="tablist" aria-label="Settings tabs">
+          <button type="button" class="settings-tab" data-tab="direct"
+            role="tab" aria-pressed="true">Direct</button>
+          <!-- UNFINISHED-HIDDEN(relay): Relay connection mode hidden —
+               will likely be dropped. See apps/cam-desktop/FIXES-UNFINISHED-UI.md. -->
+          <button type="button" class="settings-tab" data-tab="relay"
+            role="tab" aria-pressed="false" hidden>Relay</button>
+          <button type="button" class="settings-tab" data-tab="appearance"
+            role="tab" aria-pressed="false">Appearance</button>
+          <button type="button" class="settings-tab" data-tab="diagnostics"
+            role="tab" aria-pressed="false">Diagnostics</button>
+        </div>
+
+        <!-- ── Diagnostics tab: app diag log viewer (SSH handshakes,
+             attach stages, resets, renderer events) ── -->
+        <div class="settings-tab-panel" id="settings-tab-diagnostics" data-tab="diagnostics" hidden>
+          <div class="diag-toolbar">
+            <div class="diag-filters" id="diag-filters" role="tablist" aria-label="Log filters">
+              <button type="button" class="diag-filter active" data-diag-filter="all">All</button>
+              <button type="button" class="diag-filter" data-diag-filter="connect">connect</button>
+              <button type="button" class="diag-filter" data-diag-filter="channel">channel</button>
+              <button type="button" class="diag-filter" data-diag-filter="attach">attach</button>
+              <button type="button" class="diag-filter" data-diag-filter="reset">reset</button>
+              <button type="button" class="diag-filter" data-diag-filter="renderer">renderer</button>
+            </div>
+            <div class="diag-actions">
+              <label class="diag-auto form-checkbox">
+                <input type="checkbox" id="diag-auto">
+                <span>auto-refresh</span>
+              </label>
+              <button type="button" class="btn-secondary btn-sm" id="diag-refresh">Refresh</button>
+              <button type="button" class="btn-secondary btn-sm" id="diag-copy">Copy</button>
+            </div>
+          </div>
+          <pre class="diag-log" id="diag-log" aria-live="polite"></pre>
+          <div class="diag-status" id="diag-status"></div>
+        </div>
+
+        <!-- ── Direct tab (CAM-DESK-DIRECT-010..019: app-managed Hub) ── -->
+        <div class="settings-tab-panel" id="settings-tab-direct" data-tab="direct">
+          <div class="settings-form-pane">
+            <div class="settings-section">
+              <h3>CAM Hub on this machine</h3>
+              <div class="direct-state-row">
+                <span class="direct-state-badge state-stopped" id="direct-state-badge">unknown</span>
+                <span class="direct-state-detail" id="direct-state-detail">
+                  Click <strong>Enable</strong> to turn on Direct, or <strong>Start</strong> to launch the embedded Hub.
+                </span>
+              </div>
+              <div class="direct-target" id="direct-target"></div>
+              <div class="direct-actions">
+                <button type="button" id="direct-check"   class="btn-secondary">Enable</button>
+                <button type="button" id="direct-start"   class="btn-primary"   disabled>Start</button>
+                <button type="button" id="direct-stop"    class="btn-secondary" disabled>Stop</button>
+                <button type="button" id="direct-restart" class="btn-secondary" disabled>Restart</button>
+              </div>
+              <div class="direct-hint" id="direct-hint" aria-live="polite"></div>
+            </div>
+
+            <!-- Diagnostics: internal URL/token/port details hidden by
+                 default (CAM-DESK-DIRECT-012). Tokens shown only as
+                 redacted sha256 fingerprints. -->
+            <details class="settings-section settings-diag" id="direct-diag">
+              <summary>Advanced / Diagnostics</summary>
+              <div class="diag-grid" id="direct-diag-grid">
+                (no data yet — click Enable)
+              </div>
+              <div class="diag-logs">
+                <h4>Recent Hub logs</h4>
+                <pre class="diag-logs-pre" id="direct-diag-logs">(none)</pre>
+                <div class="diag-logs-actions">
+                  <button type="button" id="direct-diag-refresh" class="btn-secondary">Refresh logs</button>
+                </div>
+              </div>
+              <p class="diag-note">
+                Tokens are shown only as redacted fingerprints
+                (sha256 prefix). The Hub binds to <code>127.0.0.1</code>
+                only — never to a routable interface.
+              </p>
+            </details>
+
+            <div class="settings-status" id="direct-status" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- ── Relay tab ── -->
+        <div class="settings-tab-panel" id="settings-tab-relay" data-tab="relay" hidden>
+          <form id="settings-form-relay" class="settings-form-pane">
+            <div class="settings-section">
+              <h3>External relay</h3>
+              <p class="settings-help">
+                Connect Desktop to an existing CAM Hub through a relay
+                endpoint. The relay forwards REST/WS to a Hub you cannot
+                reach directly. The CAM API token is profile-managed on
+                the source side and injected by the relay; only the Relay
+                URL and Relay token are needed here.
+              </p>
+              <label>Relay URL
+                <input type="url" id="set-relay-url" placeholder="wss://relay:8443" autocomplete="off">
+              </label>
+              <label>Relay token
+                <input type="password" id="set-relay-token" placeholder="Relay shared secret" autocomplete="off">
+              </label>
+              <label style="display:none" aria-hidden="true">CAM API token (deprecated)
+                <input type="password" id="set-relay-cam-token" placeholder="Profile-managed on the source side" autocomplete="off">
+              </label>
+            </div>
+            <div class="settings-actions">
+              <button type="submit" class="btn-primary">Save &amp; Connect</button>
+              <button type="button" class="btn-secondary" id="settings-relay-refresh" title="Refresh agent list from the relay source">Refresh agents</button>
+            </div>
+            <div class="settings-status" id="settings-status-relay" aria-live="polite"></div>
+          </form>
+        </div>
+
+        <!-- ── Appearance tab (CAM-DESK-SET-002: theme + font sizes) ── -->
+        <div class="settings-tab-panel" id="settings-tab-appearance" data-tab="appearance" hidden>
+          <form id="settings-form-appearance" class="settings-form-pane">
+            <div class="settings-section">
+              <h3>Appearance</h3>
+              <p class="settings-help">
+                Adjust the Desktop's theme and text size. Settings are
+                stored locally in this browser/Electron profile and
+                apply immediately — no reload needed.
+              </p>
+              <label>Theme
+                <select id="appearance-theme">
+                  <option value="dark">Dark (default)</option>
+                  <option value="light">Light</option>
+                  <option value="system">Match system</option>
+                </select>
+              </label>
+              <label>UI font size
+                <input type="range" id="appearance-ui-font"
+                  min="11" max="17" step="1" value="13">
+                <span class="appearance-value" id="appearance-ui-font-val">13 px</span>
+              </label>
+              <label>Agent output font size
+                <input type="range" id="appearance-output-font"
+                  min="10" max="20" step="1" value="13">
+                <span class="appearance-value" id="appearance-output-font-val">13 px</span>
+              </label>
+            </div>
+            <div class="settings-actions">
+              <button type="button" class="btn-secondary" id="appearance-reset">Reset to defaults</button>
+            </div>
+            <div class="settings-status" id="settings-status-appearance" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Start Agent mode (CAM-DESK-RUN-010..015) -->
+      <section class="mode-panel" id="mode-start" data-mode="start" hidden>
+        <div class="settings-header">
+          <h2>Start agent</h2>
+          <p class="settings-help">
+            Launch a new agent through the connected CAM endpoint.
+            Desktop calls <code>POST /api/agents</code>; it does not run
+            <code>camc run</code> locally.
+          </p>
+        </div>
+        <form id="start-form" class="settings-form-pane">
+          <div class="settings-section">
+            <h3>Task</h3>
+            <label>Tool
+              <select id="start-tool" required></select>
+            </label>
+            <label id="start-custom-tool-field" hidden>Tool command
+              <input type="text" id="start-custom-tool"
+                placeholder="e.g. qwen-code or /path/to/agent"
+                autocomplete="off" disabled>
+              <span class="form-hint">Runs via <code>camc run --tool</code>; camc records it as <code>others</code>.</span>
+            </label>
+            <label>Context
+              <select id="start-context">
+                <option value="">Select context…</option>
+              </select>
+            </label>
+            <div id="start-node-fields" hidden>
+              <label>Node
+                <select id="start-node"></select>
+              </label>
+              <label>Path
+                <input type="text" id="start-path" placeholder="/home/user/project" autocomplete="off">
+              </label>
+              <p class="form-hint">No context selected — pick a node and
+                path. The agent runs directly on that node; no context
+                record is created.</p>
+            </div>
+            <label>Task name (optional)
+              <input type="text" id="start-name" placeholder="auto-generated" autocomplete="off">
+            </label>
+            <label>Prompt (optional)
+              <textarea id="start-prompt" rows="6"
+                placeholder="Describe the task…"
+                autocomplete="off" autocorrect="off"
+                autocapitalize="off" spellcheck="false"></textarea>
+            </label>
+          </div>
+          <details class="start-advanced" id="start-advanced">
+            <summary>Advanced</summary>
+            <div class="settings-section">
+              <h3>Options</h3>
+              <label class="form-checkbox">
+                <input type="checkbox" id="start-autoexit">
+                <span>Auto-exit on completion</span>
+                <span class="form-hint">Finalize the agent when the task
+                  completes (<code>--auto-exit</code>).</span>
+              </label>
+              <label class="form-checkbox">
+                <input type="checkbox" id="start-autoconfirm" checked>
+                <span>Auto-confirm</span>
+                <span class="form-hint">Auto-respond to permission prompts.
+                  In Relay mode this maps to <code>cam run
+                  --auto-confirm</code>; in Direct mode <code>camc
+                  run</code> forces this on regardless (the toggle is
+                  accepted for parity but has no effect there).</span>
+              </label>
+              <label>Timeout (optional)
+                <input type="text" id="start-timeout"
+                  placeholder="e.g. 30m, 1h, 2h"
+                  autocomplete="off">
+                <span class="form-hint">Max wall-clock time before the
+                  agent is stopped. Honored in Relay mode (<code>cam run
+                  --timeout</code>); Direct mode (<code>camc run</code>)
+                  has no <code>--timeout</code> flag, so the value is
+                  recorded but not enforced by camc.</span>
+              </label>
+              <label>Retries
+                <input type="number" id="start-retry" value="0"
+                  min="0" max="5">
+                <span class="form-hint">Auto-retry count on failure.
+                  Honored in Relay mode (<code>cam run --retry</code>);
+                  Direct mode (<code>camc run</code>) has no
+                  <code>--retry</code> flag, so the value is recorded
+                  but not enforced by camc.</span>
+              </label>
+              <label>Tool launcher
+                <select id="start-tool-launcher">
+                  <option value="">default</option>
+                  <option value="auto">auto (official)</option>
+                  <option value="custom">custom…</option>
+                </select>
+                <span class="form-hint">Launch the tool through a named
+                  preset or a custom argv template (<code>camc run
+                  --tool-launcher</code>). Any non-default choice
+                  disables Auto-confirm.</span>
+              </label>
+              <label id="start-tool-launcher-custom-field" hidden>Custom launcher argv
+                <input type="text" id="start-tool-launcher-custom"
+                  placeholder="qsub run -- {command}" autocomplete="off">
+                <span class="form-hint">Argv template with exactly one
+                  standalone <code>{command}</code> element, or a named
+                  preset (<code>qsub-4g</code>,
+                  <code>ssh-auto[:JOBID]</code>).</span>
+              </label>
+            </div>
+            <div class="settings-section" id="start-api-section">
+              <h3 class="start-api-heading">Custom LLM API</h3>
+              <label>API profile (optional)</label>
+              <div class="start-api-row">
+                <input type="text" id="start-api" placeholder="(use login default)" autocomplete="off" disabled>
+                <button type="button" id="start-api-list-btn" class="btn-xs">List custom LLM APIs</button>
+              </div>
+              <p class="form-hint" id="start-api-hint">Lists profiles on the
+                selected context/node via <code>camc --json api list --all</code>.
+                Click a result to fill <code>--api</code>. Hidden for tools
+                without <code>--api</code> support.</p>
+              <ul class="api-row-list" id="start-api-list" hidden></ul>
+              <p class="form-hint api-status-line" id="start-api-status" hidden></p>
+              <label class="form-checkbox">
+                <input type="checkbox" id="start-no-default-api">
+                <span>Use official/login API</span>
+                <span class="form-hint">Skip custom/default API mapping
+                  (<code>--no-default-api</code>).</span>
+              </label>
+              <label>API token (optional)
+                <input type="password" id="start-api-token" placeholder="override token for this run" autocomplete="off">
+                <span class="form-hint">Passed as <code>--api-token</code>;
+                  not persisted.</span>
+              </label>
+            </div>
+          </details>
+          <div class="settings-actions">
+            <button type="submit" id="start-submit" class="btn-primary">Start agent</button>
+          </div>
+          <div class="settings-status" id="start-status" aria-live="polite"></div>
+        </form>
+        <div class="start-disconnected" id="start-disconnected" hidden>
+          <p>Connect to a CAM endpoint in <strong>Settings</strong> before
+          starting an agent.</p>
+        </div>
+      </section>
+
+      <!-- Nodes workspace (CAM-DESK-NODEUI-010..017,
+           CAM-DESK-DIRECT-014..018) — default view is the node list;
+           Add Host opens an inline manage panel with Manual / Import
+           tabs. -->
+      <section class="mode-panel" id="mode-nodes" data-mode="nodes" hidden>
+        <div class="settings-header">
+          <h2>Nodes</h2>
+          <p class="settings-help">
+            Hosts the embedded Hub knows about. Click a host card to
+            expand its actions and contexts, or <strong>Add Host</strong>
+            to register a new one.
+          </p>
+          <p class="settings-help">
+            To use this machine as a node, enable its SSH server and add
+            it as an SSH host — with tmux and the agent CLI
+            (authenticated) installed.
+          </p>
+        </div>
+
+        <div class="nodes-actions" id="nodes-actions">
+          <button type="button" class="btn-primary" id="nodes-add-toggle">Add Host</button>
+        </div>
+
+        <div id="nodes-manage-panel" class="nodes-manage-panel" hidden>
+          <div class="nodes-manage-tabs" role="tablist" aria-label="Add host source">
+            <button type="button" class="nodes-manage-tab" data-subtab="manual"
+              role="tab" aria-pressed="true">Add manually</button>
+            <button type="button" class="nodes-manage-tab" data-subtab="import"
+              role="tab" aria-pressed="false">Import from SSH config</button>
+            <button type="button" class="btn-secondary nodes-manage-close"
+              id="nodes-manage-close" title="Close">Close</button>
+          </div>
+
+          <!-- Manual tab -->
+          <form id="nodes-add-form" class="nodes-add-form settings-form-pane" data-subtab="manual">
+            <div class="settings-section">
+              <h3 id="nodes-add-heading">Add host manually</h3>
+              <p class="settings-help">
+                Register a remote node by SSH. The embedded Hub stores
+                host/user/port/path/env locally; the private key file
+                is referenced by path only — its contents are never
+                read or copied (CAM-DESK-DIRECT-018).
+              </p>
+              <label data-ctx-edit-readonly="1" data-add-ctx-hide="1">Host
+                <input type="text" id="nodes-add-host" required placeholder="host.example.com" autocomplete="off">
+              </label>
+              <label data-add-ctx-hide="1" data-ctx-edit-hide="1">Node name (optional)
+                <input type="text" id="nodes-add-nodename" placeholder="defaults to short host" autocomplete="off">
+              </label>
+              <label data-ctx-edit-readonly="1" data-add-ctx-hide="1">User
+                <input type="text" id="nodes-add-user" required placeholder="user" autocomplete="off">
+              </label>
+              <label data-ctx-edit-readonly="1" data-add-ctx-hide="1">Port
+                <input type="number" id="nodes-add-port" min="1" max="65535" value="22">
+              </label>
+              <label data-ctx-edit-readonly="1" data-add-ctx-hide="1">Auth method
+                <select id="nodes-add-auth">
+                  <option value="key">SSH key</option>
+                  <option value="password">Password</option>
+                  <option value="agent">SSH agent / default</option>
+                </select>
+              </label>
+
+              <div class="nodes-auth-section" id="nodes-auth-key" data-auth="key" data-ctx-edit-hide="1" data-add-ctx-hide="1">
+                <label>Private key file
+                  <div class="nodes-auth-keyfile-row">
+                    <input type="text" id="nodes-add-keyfile" placeholder="~/.ssh/id_ed25519" autocomplete="off">
+                    <button type="button" class="btn-secondary" id="nodes-add-browse">Browse&hellip;</button>
+                  </div>
+                </label>
+                <label>Passphrase (optional)
+                  <input type="password" id="nodes-add-passphrase" autocomplete="new-password"
+                    placeholder="leave blank if key is unencrypted">
+                  <span class="form-hint">If set, stored encrypted in the OS keychain.</span>
+                </label>
+              </div>
+
+              <div class="nodes-auth-section" id="nodes-auth-password" data-auth="password" data-ctx-edit-hide="1" hidden>
+                <label>Password
+                  <input type="password" id="nodes-add-password" autocomplete="new-password">
+                  <span class="form-hint">Stored encrypted in the OS keychain.</span>
+                </label>
+              </div>
+
+              <div class="nodes-auth-section" id="nodes-auth-agent" data-auth="agent" data-ctx-edit-hide="1" data-add-ctx-hide="1" hidden>
+                <p class="form-hint">
+                  Use the running SSH agent or the default key search
+                  (<code>~/.ssh/id_*</code>). No key file or password
+                  is stored by Desktop in this mode.
+                </p>
+              </div>
+
+              <label data-ctx-edit-readonly="1" data-add-ctx-hide="1">Jump host (optional)
+                <select id="nodes-add-jump">
+                  <option value="">None (direct)</option>
+                </select>
+                <span class="form-hint">Tunnel this host through an existing node (ProxyJump). The jump node's own auth config is reused — no extra credentials here.</span>
+              </label>
+
+              <label class="form-checkbox" data-add-ctx-hide="1" data-ctx-edit-hide="1">
+                <input type="checkbox" id="nodes-add-bridge">
+                <span>Bridge (fleet messaging)</span>
+                <span class="form-hint">Agents on this node can see and
+                  message agents on other bridge-enabled nodes
+                  (<code>camb</code> CLI).</span>
+              </label>
+
+              <label data-host-edit-hide="1">Context name
+                <input type="text" id="nodes-add-name" placeholder="defaults to node name" autocomplete="off"
+                  pattern="[A-Za-z0-9_-]{1,64}" title="Letters, digits, underscore, hyphen (1–64 chars)">
+              </label>
+              <label data-host-edit-hide="1">Remote path
+                <input type="text" id="nodes-add-path" placeholder="/home/&lt;user&gt;" autocomplete="off">
+              </label>
+              <label data-host-edit-hide="1">Env setup (optional)
+                <input type="text" id="nodes-add-env" placeholder="source ~/.bashrc" autocomplete="off">
+              </label>
+              <p class="form-hint" data-host-edit-only="1" hidden>
+                Editing host fields applies to <strong id="nodes-host-edit-scope-count">all</strong>
+                context(s) on this host. Workspace fields (name,
+                remote path, env setup) are managed per context and are
+                not changed by this form.
+              </p>
+              <p class="form-hint" data-ctx-edit-only="1" hidden>
+                Editing context "<strong id="nodes-ctx-edit-scope-name">…</strong>".
+                Context name is read-only. Remote path and env setup are
+                changed here. Host fields are shown locked/grey because
+                contexts are bound to their host; use
+                <strong>Edit Host</strong> to change host settings.
+              </p>
+              <p class="form-hint" data-add-ctx-only="1" hidden>
+                Adding a new context under host
+                "<strong id="nodes-add-ctx-scope-host">…</strong>".
+                Host fields (host, user, port, auth, key file) are
+                inherited from the existing host. For password-auth
+                hosts you must enter the password again — the embedded
+                Hub does not auto-clone credential references to new
+                contexts.
+              </p>
+            </div>
+            <div class="settings-actions">
+              <button type="button" class="btn-secondary" id="nodes-add-cancel">Cancel</button>
+              <button type="submit"  class="btn-primary" id="nodes-add-submit">Add</button>
+            </div>
+            <div class="settings-status" id="nodes-add-status" aria-live="polite"></div>
+          </form>
+
+          <!-- Import tab -->
+          <div id="nodes-import-pane" class="nodes-import-pane settings-form-pane" data-subtab="import" hidden>
+            <div class="settings-section">
+              <h3>Import from SSH config</h3>
+              <p class="settings-help" id="nodes-import-source">
+                Reading <code>~/.ssh/config</code>&hellip;
+              </p>
+              <div class="nodes-import-toolbar">
+                <button type="button" class="btn-sm btn-secondary" id="nodes-import-browse">Browse&hellip;</button>
+                <button type="button" class="btn-sm btn-secondary" id="nodes-export-btn" title="Export all nodes as an ssh_config file (import it on another machine via Browse)">Export nodes&hellip;</button>
+              </div>
+              <div id="nodes-import-list" class="nodes-import-list">
+                <div class="empty-state">Loading&hellip;</div>
+              </div>
+              <div class="settings-status" id="nodes-import-status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="nodes-list-wrap" class="nodes-list-wrap">
+          <div class="empty-state">Loading hosts&hellip;</div>
+        </div>
+        <div class="settings-status" id="nodes-status" aria-live="polite"></div>
+      </section>
+
+
+      <!-- Skills workspace (CAM-DESK-SKILLM-010..014) -->
+      <section class="mode-panel" id="mode-extensions" data-mode="extensions" hidden>
+        <div class="settings-header ext-page-header">
+          <h2>Extensions</h2>
+          <p class="settings-help">
+            Install local extension folders (manifest.yaml + optional index.html / main.py).
+            Extensions run sandboxed; remote tools execute only on your own SSH hosts.
+          </p>
+        </div>
+        <div class="ext-toolbar">
+          <button type="button" class="btn-secondary" id="ext-install-btn">Install from folder&hellip;</button>
+          <button type="button" class="btn-secondary" id="ext-install-pkg-btn">Install package&hellip;</button>
+        </div>
+        <div id="ext-list" class="ext-list"><div class="empty-state">Loading&hellip;</div></div>
+        <div class="settings-status" id="ext-status" aria-live="polite"></div>
+        <div id="ext-view-wrap" class="ext-view-wrap" hidden>
+          <div class="settings-header ext-view-header">
+            <div class="agent-settings-heading">
+              <h2 id="ext-view-title"></h2>
+              <p class="settings-help" id="ext-view-subtitle"></p>
+            </div>
+            <button type="button" class="btn-secondary" id="ext-view-close">&larr; Back</button>
+          </div>
+          <div id="ext-view-host" class="ext-view-host"></div>
+        </div>
+        <div id="ext-edit-wrap" class="ext-edit-wrap" hidden>
+          <div class="settings-header ext-edit-head">
+            <div class="agent-settings-heading">
+              <h2 id="ext-edit-title"></h2>
+              <p class="settings-help" id="ext-edit-subtitle"></p>
+            </div>
+            <button type="button" class="btn-secondary" id="ext-edit-close">&larr; Back</button>
+          </div>
+          <div class="ext-edit-form settings-section" id="ext-edit-form"></div>
+          <textarea class="ext-edit-text" id="ext-edit-raw" placeholder="Raw JSON config (fallback)"></textarea>
+          <div class="ext-edit-actions">
+            <button type="button" class="btn-primary" id="ext-edit-save">Save</button>
+            <button type="button" class="btn-secondary" id="ext-edit-cancel">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bots workspace (CAM-DESK-BOTS-010..015) -->
+      <section class="mode-panel" id="mode-bots" data-mode="bots" hidden>
+        <div class="settings-header bots-header">
+          <h2>Bots</h2>
+          <p class="settings-help">
+            Reusable agent and workflow bundles: settings, files, scripts,
+            workflow YAML, loops, skills, and MCP references. V0 is a
+            read-only design surface while Hub bot list/dry-run/launch APIs
+            are wired.
+          </p>
+        </div>
+
+        <div class="bots-workbench">
+          <section class="bots-card bots-main-card">
+            <div class="bots-toolbar" aria-label="Bot filters">
+              <label>Search
+                <input type="search" id="bots-search" placeholder="Search name, tag, source..." autocomplete="off">
+              </label>
+              <label>Target
+                <select id="bots-target-filter">
+                  <option value="all">All targets</option>
+                  <option value="agent">Agent</option>
+                  <option value="workflow">Workflow</option>
+                </select>
+              </label>
+              <label>Source
+                <select id="bots-source-filter">
+                  <option value="all">All sources</option>
+                  <option value="workspace">Workspace</option>
+                  <option value="node">Node</option>
+                  <option value="camflow">CamFlow package</option>
+                  <option value="git">Git library</option>
+                </select>
+              </label>
+              <label>Sort
+                <select id="bots-sort">
+                  <option value="recent">Recently used</option>
+                  <option value="name">Name</option>
+                  <option value="updated">Updated</option>
+                </select>
+              </label>
+              <div class="bots-toolbar-actions">
+                <button type="button" class="btn-secondary" id="bots-refresh">Refresh</button>
+                <button type="button" class="btn-primary" id="bots-import">Import Bot</button>
+              </div>
+            </div>
+
+            <div class="bots-list" id="bots-list" aria-label="Bot list">
+              <div class="empty-state">Loading bots&hellip;</div>
+            </div>
+          </section>
+
+          <section class="bots-card bots-detail-card" id="bots-detail" aria-label="Bot detail">
+            <div class="empty-state">Select a bot to inspect its launch plan.</div>
+          </section>
+        </div>
+
+        <div class="settings-status bots-status" id="bots-status" aria-live="polite"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <script type="module" src="js/desktop/app.js?v=0.66.4"></script>
+</body>
+</html>

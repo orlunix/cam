@@ -1,0 +1,17 @@
+{
+  "name": "advisor",
+  "version": "0.3.0-preview",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build:engines": "node scripts/build-engines.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "semver": "7.8.5"
+  }
+}

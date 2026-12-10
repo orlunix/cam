@@ -1,0 +1,41 @@
+# Devin CLI: keep the tool in this pane's process tree so stop/reboot owns it.
+[adapter]
+name = "devin"
+display_name = "Devin"
+config_dir = ".devin"
+isolate_tool_home = false
+
+[session_storage]
+# Native file storage avoids a global SQLite writer lock across NFS hosts.
+# Keep the same directory on reboot; leave authentication/config shared.
+environment = "DEVIN_SESSIONS_DIR"
+root = "~/.cam/devin-sessions"
+backend_environment = "DEVIN_SESSION_STORE"
+backend = "files"
+
+[launch]
+command = ["devin", "--process-model", "in-process"]
+# Native permissions are unchanged for ordinary local launches.
+launcher_autorun_args = ["--permission-mode", "dangerous"]
+prompt_after_launch = true
+startup_wait = 60.0
+strip_ansi = true
+# Only the observed editor placeholder proves readiness; a trust menu also
+# uses the same cursor glyph. Do not mistake a menu or quoted prose for it.
+ready_pattern = "^❭[ \\t]+Ask Devin to build features(?:, fix bugs, or work on your code|[^\\r\\n]*(?:…|\\.\\.\\.))[ \\t]*$"
+ready_flags = ["MULTILINE"]
+prompt_submit_delay = 0.5
+
+[monitor]
+health_check_interval = 15
+idle_stable_seconds = 60
+confirm_recent_lines = 128
+auto_exit = false
+exit_action = "kill_session"
+
+[readiness]
+binary = "devin"
+version_args = ["--version"]
+version_required = true
+version_timeout = 15
+install_hint = "use the approved Devin CLI installation and sign in with devin auth login"
