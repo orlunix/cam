@@ -582,8 +582,8 @@ Example:
 version: 1
 
 primary:
-  context: sitea119
-  endpoint: user@sitea119:22
+  context: site-a119
+  endpoint: user@site-a119:22
   workspace: /home/user/project
 ```
 
@@ -599,8 +599,8 @@ Suggested workspace config:
 version: 1
 
 primary:
-  context: sitea119
-  endpoint: user@sitea119:22
+  context: site-a119
+  endpoint: user@site-a119:22
   workspace: /home/user/project
 
 gateway:
@@ -794,8 +794,8 @@ Example:
 version: 1
 
 primary:
-  context: sitea119
-  endpoint: user@sitea119:22
+  context: site-a119
+  endpoint: user@site-a119:22
   workspace: /home/user/project
 ```
 
@@ -811,8 +811,8 @@ Suggested workspace config:
 version: 1
 
 primary:
-  context: sitea119
-  endpoint: user@sitea119:22
+  context: site-a119
+  endpoint: user@site-a119:22
   workspace: /home/user/project
 
 gateway:

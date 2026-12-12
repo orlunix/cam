@@ -464,7 +464,7 @@ impl Tmux {
             .map(|s| shell_words::quote(s).into_owned())
             .collect::<Vec<_>>()
             .join(" ");
-        // tmux's startup paste uses a buffer: some older SITEA builds have
+        // tmux's startup paste uses a buffer: some older SITE-A builds have
         // dropped sessions on literal send-keys during shell startup.
         let buffer = format!("camc-start-{}", uuid::Uuid::new_v4().simple());
         let mut set = self.base();

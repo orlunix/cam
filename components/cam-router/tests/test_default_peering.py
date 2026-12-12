@@ -1,6 +1,7 @@
 """configured defaults on authenticated Nodes, with real routing and native tools."""
 import json
 import base64
+import os
 import socket
 import time
 import unittest
@@ -10,7 +11,7 @@ import test_router_e2e as routing
 import test_tui_e2e as baseline
 
 
-class NvPeeringTests(unittest.TestCase):
+class PeeringTests(unittest.TestCase):
     setUp = baseline.TuiTests.setUp
     tearDown = baseline.TuiTests.tearDown
     spawn = baseline.TuiTests.spawn
@@ -24,8 +25,8 @@ class NvPeeringTests(unittest.TestCase):
     answer = baseline.TuiTests.answer
 
     def test_default_nodes_join_without_explicit_peers_or_source_grants(self):
-        if not socket.gethostname().lower().startswith(('sitea', 'siteb', 'shared', 'dc')):
-            self.skipTest('real automatic default-peering path requires an configured host')
+        if os.environ.get('CAM_ROUTER_E2E') != '1':
+            self.skipTest('real automatic default-peering path requires a configured host (set CAM_ROUTER_E2E=1)')
         a, b = self.managed_node('a', ''), self.managed_node('b', '')
         before = [n.config_path.read_bytes() for n in (a, b)]
         self.start_daemon([a, b])
@@ -66,8 +67,8 @@ class NvPeeringTests(unittest.TestCase):
         self.assertFalse((node.path / 'default-peers.json').exists())
 
     def test_static_peer_operation_limits_are_preserved(self):
-        if not socket.gethostname().lower().startswith(('sitea', 'siteb', 'shared', 'dc')):
-            self.skipTest('configured host required')
+        if os.environ.get('CAM_ROUTER_E2E') != '1':
+            self.skipTest('configured host required (set CAM_ROUTER_E2E=1)')
         node = self.managed_node('a', 'b')
         node.stop()
         node.config['peers'][0]['operations'] = ['agent.status']
@@ -87,8 +88,8 @@ class NvPeeringTests(unittest.TestCase):
         self.assertEqual(node.publish(message)['type'], 'accepted')
 
     def test_adding_nv_node_refreshes_routes_without_detaching_terminal(self):
-        if not socket.gethostname().lower().startswith(('sitea', 'siteb', 'shared', 'dc')):
-            self.skipTest('configured host required')
+        if os.environ.get('CAM_ROUTER_E2E') != '1':
+            self.skipTest('configured host required (set CAM_ROUTER_E2E=1)')
         a, b = self.managed_node('a', ''), self.managed_node('b', '')
         self.start_daemon([a, b])
         self.until(lambda: self.rpc('health')['default_peers'].get('members') == 2)

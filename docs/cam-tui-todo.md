@@ -63,7 +63,7 @@ Desktop 格式参考：
 示例：
 
 ```sshconfig
-Host sitea-046
+Host site-a-046
   HostName example.com
   User user
   Port 2222

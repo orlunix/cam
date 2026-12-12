@@ -25,7 +25,7 @@ Run focused tests for the touched area plus the baseline camc safety checks:
 
 ```bash
 python3 -m py_compile src/camc_pkg/*.py
-python3 -m pytest tests/test_runtime_env.py tests/test_cmd_run_wrapper_default.py tests/test_camc_hardening_sitea.py -q
+python3 -m pytest tests/test_runtime_env.py tests/test_cmd_run_wrapper_default.py tests/test_camc_hardening_site-a.py -q
 python3 -m pytest tests/test_camc_phase1_storage.py -q
 ```
 
@@ -129,7 +129,7 @@ Shared publish is allowed only after:
 
 ## 5. Target Node Sanity
 
-On SITEA/DC style hosts, verify tmux isolation before publishing:
+On SITE-A/DC style hosts, verify tmux isolation before publishing:
 
 ```bash
 /bin/tmux -f /dev/null -S /tmp/camc-release-smoke.sock new-session -d -s camc-release-smoke

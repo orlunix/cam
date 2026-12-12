@@ -54,7 +54,7 @@ the expected text. This check does not establish every effort level.
 
 The candidate single-file CLI was also tested with actual `camc run -t claude
 --api opus-k31p --tool-launcher none` inside existing LSF job 2099855757 on
-`sitea3-sim-e14-003`. Claude Code 2.1.330 reached `started`, used Read on a
+`site-a3-sim-e14-003`. Claude Code 2.1.330 reached `started`, used Read on a
 random test file and returned its exact nonce in 6.458 seconds. The private
 HOME was initialized for Claude and its first autorun confirmation was
 handled during the test. Test tmux, monitor, proxy and runtime files were

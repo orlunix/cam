@@ -10,7 +10,7 @@ retained as history; do not execute the superseded DM plan.
 
 ## Installed preview
 
-The independently versioned preview is installed for user on SITEA046:
+The independently versioned preview is installed for user on SITE-A046:
 
 ```sh
 ~/.local/bin/cam-tui-teams

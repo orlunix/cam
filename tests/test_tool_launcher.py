@@ -373,7 +373,7 @@ def test_long_metadata_verifies_owner_and_exec_host(dispatch):
 
 
 def test_dispatched_allocation_is_reused_before_qsub(monkeypatch, tmp_path):
-    candidate = {"job_id": "1729124669", "host": "sitea3-sim-e14-027"}
+    candidate = {"job_id": "1729124669", "host": "site-a3-sim-e14-027"}
     tool_dir, tool = _install_fake_target_tool(tmp_path, "claude")
     calls = [];progress = []
     def process(argv, **kwargs):
@@ -381,7 +381,7 @@ def test_dispatched_allocation_is_reused_before_qsub(monkeypatch, tmp_path):
         if argv[:2] == ["/fake/project-wrapper", "resolve_validate"]:
             return 0, "mobile\n", ""
         if "-noheader" in argv:
-            return 0, "1729124669|RUN|autorun|Y|sitea3-sim-e14-027|mobile|tcsh|tcsh|\n", ""
+            return 0, "1729124669|RUN|autorun|Y|site-a3-sim-e14-027|mobile|tcsh|tcsh|\n", ""
         if argv[:3] == ["/fake/bjobs", "-l", "-UF"]:
             return 0, _long_job(candidate).replace("Started on", "Wed Sep  2 04:09:14: Dispatched to"), ""
         if argv[0] == "/fake/battach":

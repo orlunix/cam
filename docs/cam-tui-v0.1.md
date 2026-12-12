@@ -91,7 +91,7 @@ Client 配置示例：
 ## 操作
 
 - 点击 agent 恢复其上次使用的终端；右上只显示该 agent 的 Terminal tabs。Terminal 0 固定主 pane `0.0`，`+` 新建 Terminal 1、2… 辅助 shell，辅助页 `×` 关闭 shell，`↻` 刷新 pane 列表并 flush 当前画面：detach 其它客户端，按当前 TUI 大小 resize，重新抓取画面；agent 保持运行。辅助 shell 在 Node 本机 workspace，不继承远端 LSF allocation。名称右侧 `…` 或右键提供 Settings、Stop、Remove，其余命令在 More actions。Settings 改名/tags 不重启工具。New 沿用 launcher、autorun 与隔离 home 策略；reboot 保留 ID、替换整个 session，旧辅助 shell 随之结束。
-- Filters 与 Agents 是独立区域，滚轮在列表区域才滚动列表。agent 名称统一突出显示，长名称按终端宽度截断；下面一行弱化显示，左侧 `tool · status`，右侧 node 简称；状态点保留颜色。Node 有自定义简称时优先显示简称，否则将长主机名缩成 `sitea-046` 等短名。Nodes → Edit → Name (optional) 可保存简称，包括包含点号的名称；完整 Server ID 与路由不变。
+- Filters 与 Agents 是独立区域，滚轮在列表区域才滚动列表。agent 名称统一突出显示，长名称按终端宽度截断；下面一行弱化显示，左侧 `tool · status`，右侧 node 简称；状态点保留颜色。Node 有自定义简称时优先显示简称，否则将长主机名缩成 `site-a-046` 等短名。Nodes → Edit → Name (optional) 可保存简称，包括包含点号的名称；完整 Server ID 与路由不变。
 - Agent 列表按最近访问降序排列：点击 agent 或切换到其 tab 会更新顺序，后台输出和状态刷新不会。访问记录按 Node＋完整 agent ID 保存在本机 Client 数据库，重开 TUI 或重启 daemon 后保留，最多保留 1000 条；未访问的 agent 按名称排列。筛选不改变访问记录，记录不回写 Server 的 agent 信息。
 - New、发送 prompt 和任务表单点击 Node 选择机器。Nodes → + Add 只需 Host，Port 默认 22，Username/SSH key 可选；原生 OpenSSH 处理 host-key、密码或 key 口令，认证后自动发现/配对 Server，密码不进入 CAM 配置。缺失/旧版 Server 自动校验、安装并启动；够新且健康时不复制或重启。内部 Node ID 不需要用户填写。Local / advanced 保留旧 socket/raw 连接方式。
 - New 的 Name 和 Workspace 都可选。Workspace 预填启动 TUI 的当前目录，清空也使用该目录；这是 TUI 的目录，不是 daemon 或远端登录 shell 的目录。Name 留空时使用最终 workspace 的目录名；若与当前 Client 已知 agent 重名，则使用 `目录名-2`、`目录名-3` 等首个空闲后缀，包含其它 Node 和 dead 记录。用户填写的名字保持原样。远端 Node 使用同一个绝对路径。

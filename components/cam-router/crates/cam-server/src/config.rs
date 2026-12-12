@@ -408,7 +408,7 @@ mod tests {
         for reference in ["owner-node", "node-a.example.com", "node-a"] {
             assert_eq!(config.canonical_node(reference).unwrap(), "owner-node");
         }
-        assert!(config.canonical_node("sitea-container-xterm").is_err());
+        assert!(config.canonical_node("site-a-node").is_err());
         assert!(config.canonical_node("").is_err());
     }
 }

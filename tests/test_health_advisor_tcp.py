@@ -18,7 +18,7 @@ def test_enabled_tcp_health_uses_real_mtls_and_detects_stopped_listener(tcp):
     collector.host = 'localhost'
     assert collector.tcp() == {'status': 'responsive'}
     assert not collector.findings
-    # Exercise the same TLS collector with the system Python (3.6 on SITEA),
+    # Exercise the same TLS collector with the system Python (3.6 on SITE-A),
     # while the fixture harness may require a newer pytest interpreter.
     probe = ('import json,sys; from advisor.adapters.camc import Collector,DEFAULTS; '
              'c=Collector(dict(DEFAULTS,home=sys.argv[1])); c.host="localhost"; '

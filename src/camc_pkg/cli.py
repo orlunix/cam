@@ -1844,7 +1844,7 @@ def _cmd_run_prepared(args, agent_id, launch):
             launch_cmd, battach_target_binary)
 
 
-    # 2026-06-23 SITEA hotfix (NARROW): rewrite launch_cmd to use the
+    # 2026-06-23 fleet hotfix (NARROW): rewrite launch_cmd to use the
     # ABSOLUTE executable path that readiness just resolved. This
     # eliminates the "works in preflight, fails in launch" PATH
     # discrepancy without changing the default startup mode.
@@ -1881,7 +1881,7 @@ def _cmd_run_prepared(args, agent_id, launch):
                 _i += 1
         if _i < len(launch_cmd):
             _tok = launch_cmd[_i]
-            # 2026-06-23 SITEA hardening: also accept tool-alias names
+            # 2026-06-23 fleet hardening: also accept tool-alias names
             # (cursor's CLI binary is named ``cursor-agent`` in newer
             # packages and ``agent`` in older ones). Without the alias
             # list, a cursor adapter using ``["agent", ...]`` would
@@ -1916,7 +1916,7 @@ def _cmd_run_prepared(args, agent_id, launch):
     resolved_tmux = resolved.get("tmux") or TMUX_BIN
     existing = AgentStore().get(agent_id) or {}
     resolved_tmux = existing.get("tmux_bin") or resolved_tmux
-    # 2026-06-23 SITEA hardening: ensure ~/.cam/configs/tmux.conf
+    # 2026-06-23 fleet hardening: ensure ~/.cam/configs/tmux.conf
     # exists so the new tmux server starts with camc's config rather
     # than the user's ~/.tmux.conf. Pass the resolved path through
     # so the agent record's runtime manifest can capture it.
@@ -2182,7 +2182,7 @@ def _cmd_run_prepared(args, agent_id, launch):
                 proxy_location=api_plan.get("proxy_location"), runtime_file=api_plan["runtime_file"],
                 launch_config=api_plan["launch_config"])
 
-    # 2026-06-23 SITEA hardening: stash a structured runtime manifest
+    # 2026-06-23 fleet hardening: stash a structured runtime manifest
     # alongside the legacy top-level fields so later send/capture/
     # attach (and remote diagnostic tools) can read the resolved tmux
     # + tool + python facts the launch actually used. Legacy

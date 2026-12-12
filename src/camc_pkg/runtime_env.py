@@ -927,7 +927,7 @@ _TOOL_SPECS = {
 
 
 # ---------------------------------------------------------------------------
-# Golden paths (2026-06-23 SITEA hardening). Independent of user PATH /
+# Golden paths (2026-06-23 fleet hardening). Independent of user PATH /
 # shell / tmux config drift so camc agents resolve stable executables
 # even when the caller's env is messy.
 # ---------------------------------------------------------------------------
@@ -1188,7 +1188,7 @@ def check_tool_readiness(runtime, selected_tool, tool_binary=None,
     if bin_name in (None, "", "env", "/usr/bin/env"):
         bin_name = spec.get("binary") or selected_tool
 
-    # 2026-06-23 SITEA hardening: prefer configured explicit absolute
+    # 2026-06-23 fleet hardening: prefer configured explicit absolute
     # executables, then golden paths, then PATH. ``use_env_tool=True``
     # is the explicit advanced opt-out: skip configured/golden paths
     # and resolve from PATH aliases only.

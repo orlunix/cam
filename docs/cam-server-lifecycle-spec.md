@@ -12,7 +12,7 @@ CAM TUI 0.1.6 / CAM Server 0.1.3 起采用本流程。Server 是每个 Linux
 候选的差异见文末，由包的 `camc_engine` 显式选择，不隐式替换正式后端。
 
 Server 0.1.5 / Client 0.1.7 新增 [configured 节点默认互通](cam-default-peering-spec.md)：
-认证后的 sitea/siteb/shared/sitea3/dc 系列 Node 自动同步双向通信授权，保留显式限制。
+认证后的各站点系列 Node 自动同步双向通信授权，保留显式限制。
 
 ## 稳定性与恢复目标（2026-11-28）
 

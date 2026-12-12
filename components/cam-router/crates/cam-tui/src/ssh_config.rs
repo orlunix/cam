@@ -137,10 +137,10 @@ mod tests {
 
     #[test]
     fn export_matches_desktop_fields_without_cam_secrets_or_remote_command() {
-        let value = build(&[json!({"name":"sitea-046", "token_file":"SECRET_TOKEN",
+        let value = build(&[json!({"name":"site-a-046", "token_file":"SECRET_TOKEN",
             "command":["/bin/ssh","-T","-S","/tmp/cam-ssh-private.sock","-o","BatchMode=yes","-p","2222","-l","user","-i","/keys/my key","-J","bastion","--","host.example","SECRET_REMOTE_COMMAND"]})]).unwrap();
         assert_eq!(value.count, 1);
-        assert!(value.text.contains("Host sitea-046\n  HostName host.example\n  User user\n  Port 2222\n  IdentityFile \"/keys/my key\"\n  ProxyJump bastion\n"));
+        assert!(value.text.contains("Host site-a-046\n  HostName host.example\n  User user\n  Port 2222\n  IdentityFile \"/keys/my key\"\n  ProxyJump bastion\n"));
         assert!(!value.text.contains("SECRET") && !value.text.contains("cam-ssh-private"));
     }
 

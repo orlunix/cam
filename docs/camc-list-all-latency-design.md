@@ -87,7 +87,7 @@ agent 最近活动时间。CLI 既有 `updated_at` 的语义不在此次优化�
 [验证记录](testing/camc-list-all-latency-20261128.md)。这些测试不等于生产拓扑
 已经升级；完整加速需要 CAMC、目录 Server 和至少一条提供完整摘要的 Client 路径。
 
-2026-11-30 UTC 在 SITEA046 对已安装制品的十次真实调用中，`list --all`
+2026-11-30 UTC 在 SITE-A046 对已安装制品的十次真实调用中，`list --all`
 中位数 579.9 ms，返回 73 行；单独插桩确认一次 discover、零次 agent.status。
 方法、目录不完整告警及限制见
 [生产测试记录](testing/camc-list-all-production-20261130.md)。

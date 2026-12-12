@@ -57,7 +57,7 @@ def test_status_shows_allocation_and_distinct_host_roles(tmp_path, monkeypatch):
     agent = _launched_agent(tmp_path)
     agent["runtime"]["launcher"].update(submit_host="xterm-046")
     (tmp_path / "exit.launcher").write_text("battach\n")
-    (tmp_path / "exit.launcher.host").write_text("sitea3-sim-e14-035\n")
+    (tmp_path / "exit.launcher.host").write_text("site-a3-sim-e14-035\n")
     class Store(object):
         def list(self):
             return [agent]
@@ -68,7 +68,7 @@ def test_status_shows_allocation_and_distinct_host_roles(tmp_path, monkeypatch):
     assert captured["Launcher"] == "auto"
     assert captured["Launch via"] == "battach"
     assert captured["Node"] == "xterm-064"
-    assert captured["Exec host"] == "sitea3-sim-e14-035"
+    assert captured["Exec host"] == "site-a3-sim-e14-035"
     assert "Launch host" not in captured
     assert "Tool host" not in captured
     assert captured["Submit host"] == "xterm-046"

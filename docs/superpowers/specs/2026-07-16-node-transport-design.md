@@ -44,7 +44,7 @@ Example SSH record:
 {
   "machine": {
     "type": "ssh",
-    "host": "sitea-container-xterm-098.prd.it.example.com",
+    "host": "site-a-node-098.example.com",
     "user": "user",
     "port": 3422
   }

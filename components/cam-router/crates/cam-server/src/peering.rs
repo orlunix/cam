@@ -97,18 +97,18 @@ mod tests {
     fn member(id: &str, host: &str) -> Member { Member {node_id:id.into(),hostname:host.into()} }
     #[test]
     fn hostname_families_are_checked_on_the_authenticated_hostname() {
-        for host in ["example.com", "sitea3-sim-e14-027", "siteb01-container-001", "example.com", "dc7-container-26", "DC7-26"] { assert!(is_peering_hostname(host), "{host}"); }
-        for host in ["", "-sitea", "sitea/../../bad", "sitea\n", "bad..host"] { assert!(!is_peering_hostname(host), "{host}"); }
+        for host in ["example.com", "site-a3-sim-e14-027", "site-b01-container-001", "example.com", "hub7-container-26", "HUB7-26"] { assert!(is_peering_hostname(host), "{host}"); }
+        for host in ["", "-site-a", "site-a/../../bad", "site-a\n", "bad..host"] { assert!(!is_peering_hostname(host), "{host}"); }
     }
     #[test]
     fn merging_preserves_offline_members_and_rejects_identity_changes() {
-        let own = member("a", "sitea046");
-        let peer = member("b", "sitea3-027");
-        let first = merge("sitea046", "a", vec![], vec![own.clone(), peer.clone()]).unwrap();
-        assert_eq!(merge("sitea046", "a", first.clone(), vec![own.clone()]).unwrap(), first);
-        assert!(merge("sitea046", "a", first, vec![own.clone(),member("b", "dc7")]).is_err());
-        assert!(merge("sitea046", "a", vec![], vec![own.clone(),member("outside", "bad/host")]).is_err());
-        assert!(merge("sitea046", "a", vec![], vec![peer]).is_err());
+        let own = member("a", "site-a046");
+        let peer = member("b", "site-a3-027");
+        let first = merge("site-a046", "a", vec![], vec![own.clone(), peer.clone()]).unwrap();
+        assert_eq!(merge("site-a046", "a", first.clone(), vec![own.clone()]).unwrap(), first);
+        assert!(merge("site-a046", "a", first, vec![own.clone(),member("b", "hub7")]).is_err());
+        assert!(merge("site-a046", "a", vec![], vec![own.clone(),member("outside", "bad/host")]).is_err());
+        assert!(merge("site-a046", "a", vec![], vec![peer]).is_err());
         assert!(merge("bad/host", "a", vec![], vec![own]).is_err());
     }
 }

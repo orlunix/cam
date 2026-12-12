@@ -52,7 +52,7 @@ trust_workspace = true
 launcher_autorun_args = ["--yolo"]
 prompt_after_launch = true
 startup_wait = 20.0
-# 2026-06-23 SITEA hotfix: include U+276F ❯ in addition to U+203A ›
+# 2026-06-23 fleet hotfix: include U+276F ❯ in addition to U+203A ›
 # and ASCII '>'. Some Codex builds render the input prompt with ❯,
 # others with ›. Accept all three so the launch loop sees readiness
 # regardless of the build variant. The character class is anchored
