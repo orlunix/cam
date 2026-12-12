@@ -1,0 +1,10 @@
+{
+  "schema": "advisor-engine/1",
+  "id": "pi-0.73.1-691112690e64",
+  "pi_version": "0.73.1",
+  "sdk_package": "@mariozechner/pi-agent-core",
+  "node_min": "22.19.0",
+  "entry": "pi-0.73.1-691112690e64.cjs",
+  "sha256": "691112690e64bbfef84680bba55d7f9dc83473f051be80dbe3e46051250545d1",
+  "lock_sha256": "449396cd531061015ad349d971628ae1ef50a8e3adcf2fc341e0cc798ffe7da2"
+}

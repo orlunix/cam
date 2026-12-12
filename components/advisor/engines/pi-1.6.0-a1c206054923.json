@@ -1,0 +1,11 @@
+{
+  "schema": "advisor-engine/1",
+  "id": "pi-1.6.0-a1c206054923",
+  "pi_version": "1.6.0",
+  "sdk_package": "@earendil-works/pi-agent-core",
+  "node_min": "22.19.0",
+  "entry": "pi-1.6.0-a1c206054923.cjs",
+  "sha256": "a1c206054923bf71b3f63d6a4f2afd3fa9f43b3c8b6dbd46d696ea0024215c27",
+  "assistant": true,
+  "lock_sha256": "30403abd5006d47318f83541f9f11d3b4d3b917d9821f3f151b9bac1cf728498"
+}

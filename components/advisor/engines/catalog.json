@@ -1,0 +1,9 @@
+{
+  "schema": "advisor-engine-catalog/1",
+  "default": "pi-1.7.0-b572027b00ba",
+  "profiles": {
+    "0.73.1": "pi-0.73.1-569d0f46b589",
+    "1.6.0": "pi-1.6.0-a1c206054923",
+    "1.7.0": "pi-1.7.0-b572027b00ba"
+  }
+}

@@ -1,0 +1,2 @@
+# Generated SDK bundles are checksum-pinned; preserve exact bytes on all platforms.
+engines/*.cjs -text -diff

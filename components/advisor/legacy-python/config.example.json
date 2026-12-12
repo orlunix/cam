@@ -1,0 +1,25 @@
+{
+  "enabled": false,
+  "adapter": "none",
+  "harness": {"type": "pi"},
+  "extensions": {"skills": [], "plugins": []},
+  "interval_seconds": 300,
+  "service": {
+    "heartbeat_seconds": 10,
+    "stale_seconds": 180,
+    "repair_grace_seconds": 10,
+    "restart_window_seconds": 300,
+    "max_restarts": 5
+  },
+  "startup_seconds": 600,
+  "monitor_stale_seconds": 180,
+  "model_interval_seconds": 3600,
+  "model_timeout_seconds": 30,
+  "retry_seconds": 900,
+  "max_calls_per_day": 24,
+  "max_input_bytes": 32768,
+  "max_output_tokens": 1024,
+  "prompt_file": "~/.advisor/prompt.md",
+  "model": null,
+  "exclude": []
+}
