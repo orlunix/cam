@@ -256,7 +256,7 @@ def serve(
     ),
     ssh_tunnel: str | None = typer.Option(
         None, "--ssh-tunnel",
-        help="SSH tunnel to relay (e.g. hlren.duckdns.org:8001 or user@host:port). "
+        help="SSH tunnel to relay (e.g. relay.example.com:8001 or user@host:port). "
              "Auto-connects and replaces --relay with the tunnel.",
     ),
     poll: bool = typer.Option(

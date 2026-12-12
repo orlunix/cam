@@ -96,7 +96,7 @@ class ServerConfig(BaseModel):
     log_level: str = "info"
     relay_url: str | None = None
     relay_token: str | None = None
-    ssh_tunnel: str | None = None  # e.g. "hlren.duckdns.org:8001" or "user@host:port"
+    ssh_tunnel: str | None = None  # e.g. "relay.example.com:8001" or "user@host:port"
     # cam-serve as a bridge host: reverse-tunnel registry + ferry hub
     tunnel_hub: bool = False
     tunnel_onboard: bool = False  # actively provision hosts (camb reverse)

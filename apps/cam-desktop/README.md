@@ -101,7 +101,7 @@ If the relay is reachable only through SSH, create the tunnel first and
 point `camui start` at the local tunnel:
 
 ```bash
-ssh -fN -L 127.0.0.1:17001:127.0.0.1:7001 user@hlren.duckdns.org
+ssh -fN -L 127.0.0.1:17001:127.0.0.1:7001 user@relay.example.com
 node apps/cam-desktop/cli/camui-cli.cjs start \
   --profile user7001 \
   --relay-url ws://127.0.0.1:17001 \

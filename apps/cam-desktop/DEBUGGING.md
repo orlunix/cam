@@ -205,11 +205,11 @@ digging into the app.
 
 There is **no version detection anywhere** by design. All control
 commands use the oldest portable form, verified against tmux 2.7
-source and live-tested on 2.7 (Rocky 8.9), 3.2a (hlren), 3.4 (shared):
+source and live-tested on 2.7 (Rocky 8.9), 3.2a (macOS), 3.4 (shared):
 
 - `display-message -p -t <session> fmt` — never `-c <tty>` with a
   format (usage error on tmux < 3.3; this was the "tab strip never
-  appears on hlren" root cause, fixed in `a5a3e35`).
+  appears on macOS" root cause, fixed in `a5a3e35`).
 - Size repair uses a short-lived control-mode client +
   `refresh-client -C w,h` because tmux 2.7 has no `resize-window`.
 - If a future feature needs a newer primitive (e.g. `window-size

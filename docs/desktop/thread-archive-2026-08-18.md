@@ -1,6 +1,6 @@
 # Thread 存档 — CAM Desktop 开发交接 thread
 
-- Session: `session_12743ff3-908c-4a9c-b8ce-7ef21a1af8f9`（workDir `/mnt/c/Users/Thinkpad/gitlab/cam`）
+- Session: `session_12743ff3-908c-4a9c-b8ce-7ef21a1af8f9`（workDir `/mnt/c/Users/<user>/gitlab/cam`）
 - 存档时间：2026-08-18；来源：该 session 的 `agents/main/wire.jsonl`
 - 内容：用户消息 + 助手回复正文 + 工具调用摘要（thinking 与工具输出从略）
 - 全量原始记录（含 system prompt、工具入出参、subagent wire）见 raw 备份：
@@ -31,7 +31,7 @@
 
 - 🔧 `Bash` — `command`: for d in ~/.kimi ~/.local/share/kimi-code ~/.local/share/kimi ~/.config/kimi-code ~/.config/kimi ~/.kimi-code; do [ -e "$d/session_index.jsonl" ] && echo "FOUND
 
-- 🔧 `Bash` — `command`: grep -F '/mnt/c/Users/Thinkpad/gitlab/cam' ~/.kimi-code/session_index.jsonl | tail -5; echo ---; ls -t ~/.kimi-code/sessions | head -8
+- 🔧 `Bash` — `command`: grep -F '/mnt/c/Users/<user>/gitlab/cam' ~/.kimi-code/session_index.jsonl | tail -5; echo ---; ls -t ~/.kimi-code/sessions | head -8
 
 - 🔧 `Bash` — `command`: ls -lt ~/.kimi-code/sessions/wd_cam_93dd6aa650d9/ | head -8; echo ---; ls ~/.kimi-code/sessions/wd_cam_93dd6aa650d9/ | wc -l
 

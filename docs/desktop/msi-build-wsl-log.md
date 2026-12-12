@@ -1,17 +1,17 @@
 # CAM Desktop MSI 构建备忘（WSL + Windows node）
 
-> 记录在本机（Thinkpad / Windows 11 + WSL）从 WSL 侧触发 Windows MSI 构建的真实命令和踩坑过程。
+> 记录在本机（Windows 11 + WSL）从 WSL 侧触发 Windows MSI 构建的真实命令和踩坑过程。
 > 最后更新：2026-08-24
 
 ---
 
 ## 环境
 
-- 机器：Thinkpad，Windows 11 + WSL2
+- 机器：Windows 11 + WSL2
 - Repo 路径：
-  - Windows：`C:\Users\Thinkpad\gitlab\cam`
-  - WSL：`/mnt/c/Users/Thinkpad/gitlab/cam`
-- 自带 Node 20：`C:\Users\Thinkpad\gitlab\cam\.tools\node\node.exe`（v20.18.1）
+  - Windows：`C:\Users\<user>\gitlab\cam`
+  - WSL：`/mnt/c/Users/<user>/gitlab/cam`
+- 自带 Node 20：`C:\Users\<user>\gitlab\cam\.tools\node\node.exe`（v20.18.1）
   - 这个目录里同时有 `npm.cmd` / `npx.cmd`（Windows 版）和 `npm` / `npx`（Git Bash shell 脚本）。
 - 系统 PATH 里没有可用的 `node` / `npm`，因此必须从 repo 的 `.tools/node` 调用。
 
@@ -22,8 +22,8 @@
 因为 `electron-builder` 会在 Windows cmd 子进程里调用 `node` 和 WiX 工具链，所以要从 WSL 里通过 `cmd.exe /c` 启动，并显式把 `.tools\node` 放到 PATH 最前面：
 
 ```bash
-cd /mnt/c/Users/Thinkpad/gitlab/cam/apps/cam-desktop
-cmd.exe /c "set PATH=C:\Users\Thinkpad\gitlab\cam\.tools\node;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem && npm run build:win-msi"
+cd /mnt/c/Users/<user>/gitlab/cam/apps/cam-desktop
+cmd.exe /c "set PATH=C:\Users\<user>\gitlab\cam\.tools\node;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem && npm run build:win-msi"
 ```
 
 等价于以下 npm script（来自 `apps/cam-desktop/package.json`）：
@@ -45,8 +45,8 @@ apps/cam-desktop/dist/CAM-Desktop-0.2.30.msi
 ### 坑 1：在 WSL bash 里直接用 `npm run build:win-msi`
 
 ```bash
-export PATH="/mnt/c/Users/Thinkpad/gitlab/cam/.tools/node:$PATH"
-cd /mnt/c/Users/Thinkpad/gitlab/cam/apps/cam-desktop
+export PATH="/mnt/c/Users/<user>/gitlab/cam/.tools/node:$PATH"
+cd /mnt/c/Users/<user>/gitlab/cam/apps/cam-desktop
 npm run build:win-msi
 ```
 

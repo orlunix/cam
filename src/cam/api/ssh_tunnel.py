@@ -5,7 +5,7 @@ Used to bridge cam serve (private IP) to a relay (public IP) when
 direct connectivity is not available.
 
 Usage:
-    tunnel = SSHTunnel("hlren.duckdns.org:8001")
+    tunnel = SSHTunnel("relay.example.com:8001")
     await tunnel.start()       # returns local port
     ...
     await tunnel.stop()

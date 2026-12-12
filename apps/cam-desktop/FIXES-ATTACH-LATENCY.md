@@ -96,7 +96,7 @@ connection), switching between attached agents is ms-level as expected.
 
 ## Follow-up 6 (2026-07-17): terminal redesigned as a real terminal (Tabby reference)
 
-Architecture pass using `C:/Users/Thinkpad/gitlab/tabby` as the reference
+Architecture pass using a local Tabby checkout as the reference
 (see the approved plan in the session plans). Adopted invariants:
 
 - **Tab parking without `display:none`** — terminal panes are parked

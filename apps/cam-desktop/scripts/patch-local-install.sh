@@ -13,7 +13,6 @@ CANDIDATES=(
   "/mnt/c/Program Files/CAM Desktop"
   "/mnt/c/Program Files (x86)/CAM Desktop"
   "/mnt/c/Users/${USER:-user}/AppData/Local/Programs/cam-desktop"
-  "/mnt/c/Users/Thinkpad/AppData/Local/Programs/cam-desktop"
 )
 
 INSTALL_DIR="${1:-}"
@@ -77,7 +76,6 @@ fi
 # Fallbacks in case the install path is non-standard.
 CANDIDATE_DATA_DIRS=(
   "$USER_DATA_DIR"
-  "/mnt/c/Users/Thinkpad/AppData/Roaming/cam-desktop"
   "/mnt/c/Users/${USER:-user}/AppData/Roaming/cam-desktop"
 )
 declare -A PATCHED_DATA_DIRS

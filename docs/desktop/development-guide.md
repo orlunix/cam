@@ -11,7 +11,7 @@
 - CAM Desktop 是一个 Electron 应用，用来管理跑在**远程 SSH 节点**上的 AI coding
   agents（Claude Code / Codex / Cursor / 任意 CLI）。**agent 永远不在 Desktop 本机运行**；
   Desktop 是控制面（hub）之上的瘦客户端。
-- 本机（Thinkpad，Windows + WSL）拥有 desktop 范围：`apps/cam-desktop/` 和 `web/`。
+- 本机（Windows + WSL）拥有 desktop 范围：`apps/cam-desktop/` 和 `web/`。
   **camc 归另一个 agent**——不要动 `src/camc`、`src/camc_pkg/`、`dist/camc`、`build_camc.py`。
 - 渲染层**没有构建步骤**：`web/desktop.html` + vanilla JS ES modules，靠手工维护的
   `?v=` 查询串做缓存戳。改了一个文件就要同步 bump 所有引用处的戳。
@@ -801,8 +801,8 @@ bootstrap）deferred。
 
 ## 14. 环境速查
 
-- 机器：Thinkpad，Windows 11 + WSL（本 repo 在 Windows 盘
-  `C:\Users\Thinkpad\gitlab\cam`，WSL 路径 `/mnt/c/Users/Thinkpad/gitlab/cam`）。
+- 机器：Windows 11 + WSL（本 repo 在 Windows 盘
+  `C:\Users\<user>\gitlab\cam`，WSL 路径 `/mnt/c/Users/<user>/gitlab/cam`）。
 - 分支：`camui-desktop-v2`（master 冻结在 2.2.0）。remotes：`origin` =
   GitLab（主），`github` = `orlunix/cam`（构建农场 / Release 宿主）。
 - 便携 Node 20：`export PATH="<repo>/.tools/node:$PATH"`（WSL 里跑 npm/
