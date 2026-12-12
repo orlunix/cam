@@ -107,7 +107,7 @@ ok("terminal action bar is centered and lifted off the input line",
 ok("terminal action buttons are scaled 1.2x",
   terminalChromeCss.includes("width: 34px;") && terminalChromeCss.includes("height: 34px;") && terminalChromeCss.includes("font-size: 13px;"));
 ok("terminal auto-follow uses viewport state only (no copy-mode gate)",
-  source.includes("if (terminalShouldForceBottom(ent) || terminalIsAtBottom(ent)) {")
+  source.includes("const shouldFollow = terminalShouldForceBottom(ent) || terminalIsAtBottom(ent);")
     && !source.includes("copyBrowsing"));
 ok("tmux controls have a bounded passive refresh", source.includes("terminalTmuxRefreshPending"));
 ok("terminal status retains its full text as a tooltip", source.includes("terminalAttachStatus.title = text || ''"));
@@ -218,6 +218,39 @@ ok("clipboard write channel exists end to end",
 ok("hub fulloutput accepts a bounded lines parameter",
   hub.includes("searchParams.get('lines')") && hub.includes("_captureAgentOutput(resolved, id, lines, format)"));
 
+// Resize-settle scrollback rebuild: hard-lined TUI frames (alt-screen
+// strip) keep rows wrapped at the old width after a resize; rewriting a
+// -J capture at the NEW width re-flags everything so reflow works again.
+const notifyFn = fn("notifyTerminalResizeDebounced", "terminalScrollToBottom");
+const rebuildStart = source.indexOf("function scheduleScrollbackRebuild(");
+const rebuildEnd = source.indexOf("async function openTerminalForSelected(");
+const rebuildBlock = rebuildStart >= 0 && rebuildEnd > rebuildStart ? source.slice(rebuildStart, rebuildEnd) : "";
+ok("resize notify schedules a scrollback rebuild after the size is sent",
+  notifyFn.includes("scheduleScrollbackRebuild(ent);")
+    && notifyFn.indexOf("bridge.resize({ sessionId, cols: ent.lastCols, rows: ent.lastRows });") < notifyFn.indexOf("scheduleScrollbackRebuild(ent);"));
+ok("rebuild scheduler debounces so only the settled size rebuilds",
+  source.includes("const TERMINAL_REBUILD_DELAY_MS = 1100;")
+    && rebuildBlock.includes("if (ent._rebuildTimer) clearTimeout(ent._rebuildTimer);"));
+ok("rebuild skips panes that own their own restore path",
+  rebuildBlock.includes("if (ent.opening || ent._historyFetch) return;")
+    && rebuildBlock.includes("if (ent.sessionState === 'reconnecting' || ent.sessionState === 'dead') return;")
+    && rebuildBlock.includes("if (ent.manualDetached || ent.copyModeActive) return;"));
+ok("rebuild captures bounded -J history at the current size",
+  rebuildBlock.includes("api.agentFullOutput(ent.agentId, 0, 'ansi', TERMINAL_HISTORY_REPLAY_LINES)"));
+ok("rebuild never blanks the pane on capture failure",
+  rebuildBlock.includes("if (!res || typeof res.output !== 'string' || !res.output) return;"));
+ok("rebuild refuses to write stale-width text after a newer resize",
+  rebuildBlock.includes("if (ent.term.cols !== cols || ent.term.rows !== rows) return;"));
+ok("rebuild clears before rewriting so old hard-lined rows are dropped",
+  rebuildBlock.indexOf("ent.term.clear()") >= 0
+    && rebuildBlock.indexOf("ent.term.clear()") < rebuildBlock.indexOf("ent.term.write(res.output, resolve)"));
+ok("rebuild holds live bytes and flushes them through the sanitizer in order",
+  rebuildBlock.includes("ent._rebuildBuf = [];")
+    && rebuildBlock.includes("ent._rebuildHold = true;")
+    && rebuildBlock.includes("ent.term.write(sanitizeTerminalStream(ent, chunk))"));
+ok("live data is held while a rebuild rewrites the buffer",
+  source.includes("if (ent._rebuildHold) { ent._rebuildBuf.push(String(msg.data || '')); return; }"));
+
 // Mobile parity: copy mode is explicit via the History button; swipes use
 // the trap locally when OFF and Up/Down/PPage/NPage when ON. No auto-fallback.
 const mobileDetail = fs.readFileSync(path.join(__dirname, "..", "..", "..", "web", "js", "mobile", "views", "agent-detail.js"), "utf8");
@@ -256,7 +289,7 @@ ok("tmux control timeouts drop the exec connection for zombie recovery", !main.i
 // sacrificed op instead of a connection that never recovers.
 ok("transport aborts opted-in timed-out command channels", transport.includes("preserve_connection_on_timeout") && transport.includes("abortOperation"));
 ok("preserved tmux command timeouts do not retry by dropping the pooled terminal connection", transport.includes("!preserveConnectionTimeout && _isRetryableChannelError(first)"));
-// tmux 3.2a (hlren) rejects `display-message -p -c <client>` as a usage
+// tmux 3.2a (macOS) rejects `display-message -p -c <client>` as a usage
 // error — the probe failed 100% there and the tab strip never appeared.
 // The portable form targets the session instead.
 ok("client state probe uses the portable session-targeted display-message",

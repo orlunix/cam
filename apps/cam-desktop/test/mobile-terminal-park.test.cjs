@@ -43,6 +43,10 @@ async function main() {
       "window",
       "CustomEvent",
       "TERMINAL_MIN_NOTIFY_WIDTH",
+      // fitTerminalEntry delegates the remote notify to the debounced
+      // notifyTerminalResize helper; these suites pin fit/freeze semantics,
+      // not debounce timing, so the harness stubs it with a sync forwarder.
+      "notifyTerminalResize",
       `${fitSource}\nreturn fitTerminalEntry;`,
     )(
       () => true,
@@ -57,6 +61,11 @@ async function main() {
       { dispatchEvent() {} },
       FakeCustomEvent,
       120,
+      (ent) => {
+        if (bridge && bridge.resize && ent && ent.term) {
+          bridge.resize({ sessionId: ent.sessionId, cols: ent.term.cols, rows: ent.term.rows });
+        }
+      },
     );
   }
 

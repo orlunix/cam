@@ -1146,6 +1146,9 @@ async function revealTerminalBuffer(ent, hostEl) {
   if (!ent?.term) return;
   // The attach path already cleared the old view. Preserve every byte collected
   // while layout settled: an unchanged PTY size need not cause another repaint.
+  // Android gets ONE attach-time ready resize (refitRequested), then the grid
+  // stays fixed across recovery — only an explicit Fit may resize again.
+  if (isAndroidWebView()) ent.refitRequested = true;
   fitTerminalEntry(ent, { notifyRemote: true });
   await new Promise((r) => setTimeout(r, 120));
   fitTerminalEntry(ent, { notifyRemote: true });

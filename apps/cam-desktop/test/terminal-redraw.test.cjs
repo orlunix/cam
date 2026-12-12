@@ -48,6 +48,17 @@ function harness() {
     attachTerminalTrap: () => ({}), applyTerminalAppearance() {}, ensureTerminalThemeObserver() {},
     updateTerminalTmuxControls() {}, terminalEntryCanAutoResize: ent => !ent.hidden,
     TERMINAL_MIN_NOTIFY_COLS: 40, TERMINAL_MIN_NOTIFY_WIDTH: 120,
+    // The History handler wires tmux copy mode. Model it faithfully: in
+    // production the copy-mode repaint takes the local viewport OFF the
+    // live tail, which is exactly why a pending write must not follow.
+    enterTerminalCopyMode(ent) { if (ent) { ent.copyModeActive = true; try { ent.term && ent.term.scrollToTop(); } catch (_) {} } },
+    exitTerminalCopyMode(ent) { if (ent) ent.copyModeActive = false; },
+    // The resize notify hands off to the scrollback-rebuild scheduler; the
+    // vm slice under test stops before it, so a no-op stub keeps the
+    // harness focused on resize semantics (rebuild pins live in
+    // terminal-follow.test.cjs).
+    scheduleScrollbackRebuild() {},
+    sendTerminalKeys() {},
     recoverTinyTerminalSize() {},
     sanitizeTerminalStream: (_ent, data) => data,
     terminalEntryBySession: sid => [...context.terminalSessions.values()].find(e => e.sessionId === sid),

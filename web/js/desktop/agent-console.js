@@ -1934,6 +1934,10 @@ export function mountAgentConsole({ api, state, showToast, setMode }) {
       if (bridge) {
         bridge.resize({ sessionId, cols: ent.lastCols, rows: ent.lastRows });
         ent._resizeDeferred = false;
+        // Live TUI frames are hard-lined (alt-screen strip), so the old
+        // scrollback keeps rows wrapped at the previous width forever —
+        // rebuild it from a -J capture at the NEW size once tmux settles.
+        scheduleScrollbackRebuild(ent);
       }
     }, 150);
   }
@@ -2210,11 +2214,16 @@ export function mountAgentConsole({ api, state, showToast, setMode }) {
       if (!msg) return;
       const ent = terminalEntryBySession(msg.sessionId);
       if (!ent || !ent.term) return;
+      // A scrollback rebuild is rewriting the buffer: hold live bytes so
+      // they can never interleave with the rewritten history block (same
+      // rule as the attach replay); flushed in order when it finishes.
+      if (ent._rebuildHold) { ent._rebuildBuf.push(String(msg.data || '')); return; }
       ent.sawLiveData = true;
+      const shouldFollow = terminalShouldForceBottom(ent) || terminalIsAtBottom(ent);
       ent.term.write(sanitizeTerminalStream(ent, String(msg.data || '')), () => {
         // xterm writes asynchronously: the user may have entered history,
         // or this channel may have closed, since this write was queued.
-        if (ent.sessionId === msg.sessionId
+        if (ent.sessionId === msg.sessionId && shouldFollow
             && (terminalShouldForceBottom(ent) || terminalIsAtBottom(ent))) terminalScrollToBottom(ent);
       });
     });
@@ -2547,6 +2556,70 @@ export function mountAgentConsole({ api, state, showToast, setMode }) {
     try {
       await new Promise((resolve) => { try { ent.term.write(res.output, resolve); } catch (_) { resolve(); } });
     } catch (_) { /* history replay is best-effort */ }
+  }
+
+  /* Resize-settle scrollback rebuild: live TUI frames enter the normal
+   * buffer hard-lined (no wrap flag — the alt-screen strip keeps them out
+   * of the alternate buffer), so after a width change the scrollback
+   * holds rows wrapped at the OLD width: shrink hard-wraps them again
+   * and grow never rejoins. The capture is -J logical lines, so rewriting
+   * it at the NEW width re-wraps everything with proper flags and the
+   * scrollback reflows cleanly from then on. Fires only after a debounced
+   * resize notify actually sent the new size upstream. */
+  // main.cjs re-asserts the size tmux-side on an 800ms debounce; capture
+  // after that repaint has landed so the screen rows come at the new width.
+  const TERMINAL_REBUILD_DELAY_MS = 1100;
+
+  function scheduleScrollbackRebuild(ent) {
+    if (!ent || !ent.sessionId) return;
+    if (ent._rebuildTimer) clearTimeout(ent._rebuildTimer);
+    ent._rebuildTimer = setTimeout(() => {
+      ent._rebuildTimer = null;
+      void rebuildScrollbackAfterResize(ent);
+    }, TERMINAL_REBUILD_DELAY_MS);
+  }
+
+  async function rebuildScrollbackAfterResize(ent) {
+    if (!ent || !ent.term || !ent.sessionId) return;
+    // The attach replay owns the gate until it settles; reconnecting and
+    // dead panes have their own restore paths; copy-mode browsing is
+    // tmux-side — all of them skip the rebuild.
+    if (ent.opening || ent._historyFetch) return;
+    if (ent.sessionState === 'reconnecting' || ent.sessionState === 'dead') return;
+    if (ent.manualDetached || ent.copyModeActive) return;
+    const cols = ent.term.cols, rows = ent.term.rows;
+    const startedAt = Date.now();
+    let res = null;
+    try {
+      res = await Promise.race([
+        api.agentFullOutput(ent.agentId, 0, 'ansi', TERMINAL_HISTORY_REPLAY_LINES),
+        new Promise((resolve) => setTimeout(() => resolve(null), TERMINAL_HISTORY_HOLD_MS)),
+      ]);
+    } catch (_) { res = null; }
+    // Slow link / capture failure: keep the current buffer untouched —
+    // the rebuild must never blank the pane.
+    if (!res || typeof res.output !== 'string' || !res.output) return;
+    // A newer resize changed the grid while the capture was in flight —
+    // that notify schedules its own rebuild; don't write stale-width text.
+    if (!ent.sessionId) return;
+    if (ent.term.cols !== cols || ent.term.rows !== rows) return;
+    ent._rebuildBuf = [];
+    ent._rebuildHold = true;
+    try {
+      try { ent.term.clear(); } catch (_) {}
+      await new Promise((resolve) => { try { ent.term.write(res.output, resolve); } catch (_) { resolve(); } });
+    } finally {
+      const held = ent._rebuildBuf || [];
+      ent._rebuildBuf = null;
+      ent._rebuildHold = false;
+      for (const chunk of held) {
+        ent.sawLiveData = true;
+        try { ent.term.write(sanitizeTerminalStream(ent, chunk)); } catch (_) {}
+      }
+      terminalScrollToBottom(ent);
+    }
+    alog(`scrollback rebuilt ${ent.agentId} ${ent.term.cols}x${ent.term.rows} after resize (${Math.round(Date.now() - startedAt)}ms)`);
+    setTerminalAttachStatus(`Scrollback rebuilt for ${ent.term.cols}x${ent.term.rows}`, 'info', 2500, ent.agentId);
   }
 
   async function openTerminalForSelected(opts = {}) {    const force = !!(opts && opts.force);
@@ -3236,9 +3309,17 @@ export function mountAgentConsole({ api, state, showToast, setMode }) {
     terminalHistoryBtn.addEventListener('click', () => {
       const ent = terminalSessions.get(termAgentId);
       if (!ent || terminalHistoryBtn.disabled) return;
+      // Entering history cancels any pending startup forced-follow —
+      // otherwise the next output chunk yanks the viewport back down.
       ent.needsBottom = false;
       ent.forceBottomUntil = 0;
-      try { ent.term.scrollToTop(); } catch (_) {}
+      // History browses the REMOTE tmux history: first click enters copy
+      // mode, further clicks page up — not just the local xterm buffer.
+      if (!ent.copyModeActive) {
+        void enterTerminalCopyMode(ent);
+      } else {
+        sendTerminalKeys(ent, '\x1b[5~'); // PPage
+      }
       try { ent.term.focus(); } catch (_) {}
     });
     terminalBottomBtn.addEventListener('click', () => {

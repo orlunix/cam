@@ -35,7 +35,7 @@ const { ForwardingManager, desktopClientId, loadSetupScript } = require('./serve
 const { tmuxMetadataForAgent, selectOnlyClient, selectNewClient, parseClientState, parseWindowRows, tmuxCommand } = require('./tmux-controls.cjs');
 
 // An SSH PTY can become a tmux client a little after the attach command
-// starts (notably on SITEA). Probe at the renderer's 2s control-refresh cadence
+// starts (notably on legacy tmux 2.7 fleets). Probe at the renderer's 2s control-refresh cadence
 // only while the selected terminal is waiting, never as a global monitor.
 const TMUX_CLIENT_RECOVERY_MAX_ATTEMPTS = 10;
 const TMUX_CLIENT_RECOVERY_RETRY_DELAY_MS = 30000;
@@ -478,7 +478,7 @@ for line in out.splitlines():
     clients.append("%s=%sx%s" % (name, width, height))
     try:
         if int(width) < 2 or int(height) < 2:
-            subprocess.run(
+            subprocess.call(
                 [tmux_bin, "-S", str(socket), "detach-client", "-t", name],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
@@ -491,7 +491,7 @@ for line in out.splitlines():
         pass
 print("REPAIR_CLIENTS %s" % (" ".join(clients) if clients else "none"))
 
-# tmux 2.7 (main SITEA environment) has no resize-window command. Use a
+# tmux 2.7 (the legacy production environment) has no resize-window command. Use a
 # short-lived control-mode client and set its size; tmux then propagates that
 # size to the session/window. On tmux >= 3.1 (window-size=latest default)
 # the fresh control client is also the "latest" client, so the window snaps
@@ -790,7 +790,7 @@ async function _tmuxClientState(ent) {
   if (!ent.tmuxClientTty) void _retryTmuxClientDiscovery(ent).catch(() => {});
   // Target the session (its current window's active pane) instead of the
   // client tty: `display-message -p -c <client>` is rejected as a usage
-  // error by tmux < 3.3 (hlren runs 3.2a — the probe failed 100% there,
+  // error by tmux < 3.3 (macOS runs 3.2a — the probe failed 100% there,
   // which kept the tab strip permanently hidden). `-p -t <session>` is
   // the oldest portable form and gives the same answer for our
   // single-client attach.
