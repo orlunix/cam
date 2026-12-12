@@ -51,3 +51,9 @@ versioned URLs; namespace page CSS; avoid functions shadowing mount parameters.
 Do not edit sources during an installer build. Same-version Windows installers
 may not replace files. Respect extension package size limits and use the
 supported archive format. Native integration changes need their platform tests.
+
+The assistant is a native app mode (nav → Assistant,
+`web/js/desktop/assistant-mode.js` over `window.CamBridge.assistant`), not an
+extension — it is no longer listed under Extensions. Its package stays on disk
+as the shadowing version baseline; a same-name tar.gz install still shadows the
+agent bundle.

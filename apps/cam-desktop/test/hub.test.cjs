@@ -369,7 +369,10 @@ async function main() {
   // Connection-level failures used to be misreported as "install python3".
   {
     let r0 = await request('POST', '/api/contexts', {
-      name: 'probebox', host: '192.0.2.1', user: 'u', port: 22,
+      // TEST-NET-2: must NOT collide with the jump-chain fixtures below
+      // (192.0.2.x) — _findContextByHostKey returns the first key match,
+      // so a same-key earlier row would shadow the jump chain under test.
+      name: 'probebox', host: '198.51.100.1', user: 'u', port: 22,
       auth_method: 'agent', path: '/home/user',
     });
     eq('probe: seed context', r0.status, 201);
@@ -516,17 +519,20 @@ async function main() {
     eq('jump: update clears jump', r0.status === 200 && !(r0.body && r0.body.machine && r0.body.machine.jump), true);
 
     // Loop: loopa.jump=loopb, then loopb.jump=loopa must fail.
-    await request('POST', '/api/contexts', { name: 'loopb', host: '192.0.2.2', user: 'u', port: 22, auth_method: 'agent', path: '/home/user' });
-    await request('POST', '/api/contexts', { name: 'loopa', host: '192.0.2.1', user: 'u', port: 22, auth_method: 'agent', path: '/home/user', jump: 'u@192.0.2.2:22' });
-    r0 = await request('PUT', '/api/contexts/loopb', { jump: 'u@192.0.2.1:22' });
+    // Fixtures use per-case host parts (.11/.12, .21-.24): the chain
+    // walker matches by user@host:port and returns the FIRST hit, so
+    // fixtures must never reuse another fixture's key.
+    await request('POST', '/api/contexts', { name: 'loopb', host: '192.0.2.12', user: 'u', port: 22, auth_method: 'agent', path: '/home/user' });
+    await request('POST', '/api/contexts', { name: 'loopa', host: '192.0.2.11', user: 'u', port: 22, auth_method: 'agent', path: '/home/user', jump: 'u@192.0.2.12:22' });
+    r0 = await request('PUT', '/api/contexts/loopb', { jump: 'u@192.0.2.11:22' });
     eq('jump: two-node loop rejected', r0.status, 400);
     eq('jump: loop error', r0.body && r0.body.error, 'invalid_jump', JSON.stringify(r0.body));
 
     // Depth: chain 4 deep (d4→d3→d2→d1→jumphost) exceeds the 3-hop cap.
-    await request('POST', '/api/contexts', { name: 'd1', host: '192.0.2.1', user: 'u', port: 22, auth_method: 'agent', path: '/home/user', jump: 'ju@192.0.2.1:2200' });
-    await request('POST', '/api/contexts', { name: 'd2', host: '192.0.2.2', user: 'u', port: 22, auth_method: 'agent', path: '/home/user', jump: 'u@192.0.2.1:22' });
-    await request('POST', '/api/contexts', { name: 'd3', host: '192.0.2.3', user: 'u', port: 22, auth_method: 'agent', path: '/home/user', jump: 'u@192.0.2.2:22' });
-    r0 = await request('POST', '/api/contexts', { name: 'd4', host: '192.0.2.4', user: 'u', port: 22, auth_method: 'agent', path: '/home/user', jump: 'u@192.0.2.3:22' });
+    await request('POST', '/api/contexts', { name: 'd1', host: '192.0.2.21', user: 'u', port: 22, auth_method: 'agent', path: '/home/user', jump: 'ju@192.0.2.1:2200' });
+    await request('POST', '/api/contexts', { name: 'd2', host: '192.0.2.22', user: 'u', port: 22, auth_method: 'agent', path: '/home/user', jump: 'u@192.0.2.21:22' });
+    await request('POST', '/api/contexts', { name: 'd3', host: '192.0.2.23', user: 'u', port: 22, auth_method: 'agent', path: '/home/user', jump: 'u@192.0.2.22:22' });
+    r0 = await request('POST', '/api/contexts', { name: 'd4', host: '192.0.2.24', user: 'u', port: 22, auth_method: 'agent', path: '/home/user', jump: 'u@192.0.2.23:22' });
     eq('jump: chain deeper than 3 rejected', r0.status, 400);
     eq('jump: depth error', r0.body && r0.body.error, 'invalid_jump');
   }
@@ -542,20 +548,20 @@ async function main() {
 
     r0 = await request('GET', '/api/extensions');
     const exts = (r0.body && r0.body.extensions) || [];
-    // The installed copy is the SAME version as the built-in assistant —
-    // a tie goes to the built-in (app reinstall repairs stale shadows);
-    // the row is the built-in, annotated with the ignored user version.
-    ok('ext: list includes builtin skills/todos + builtin assistant (tie → built-in wins)',
+    // Since 0.2.48 assistant graduated to a native app mode: the install
+    // above still lands (shadow channel) but the name is never LISTED.
+    ok('ext: list includes builtin skills/todos, never assistant (graduated to native mode)',
       exts.some(e => e.name === 'skills' && e.source === 'builtin' && e.hasView === true
           && (e.capabilities || []).includes('hub:api'))
-        && exts.some(e => e.name === 'assistant' && e.source === 'builtin' && e.hasView && e.hasTool
-          && typeof e.shadowed_user === 'string'));
+        && exts.some(e => e.name === 'todos' && e.source === 'builtin')
+        && !exts.some(e => e.name === 'assistant'));
 
-    // Toggle disable/enable persists via the store flags.
+    // Toggle by name still resolves (state persisted for the shadow
+    // channel), it is simply not visible in the listing anymore.
     r0 = await request('POST', '/api/extensions/assistant/disable');
     eq('ext: disable', r0.status, 200);
     r0 = await request('GET', '/api/extensions');
-    ok('ext: disabled reflected', (r0.body.extensions.find(e => e.name === 'assistant') || {}).enabled === false);
+    ok('ext: assistant stays unlisted after disable', !(r0.body.extensions || []).some(e => e.name === 'assistant'));
     await request('POST', '/api/extensions/assistant/enable');
 
     // Remove is uniform for built-in and user extensions (product
@@ -687,10 +693,10 @@ async function main() {
     r0 = await request('DELETE', '/api/extensions/assistant');
     eq('ext: remove', r0.status, 200);
     r0 = await request('GET', '/api/extensions');
-    // assistant is a built-in: deleting the user copy re-exposes the
-    // built-in row rather than removing the name altogether.
-    ok('ext: user copy removed, builtin row remains',
-      (r0.body.extensions || []).some(e => e.name === 'assistant' && e.source === 'builtin' && !e.shadowing));
+    // Deleting the user copy reverts shadow resolution to the built-in
+    // package, but the name stays unlisted (native app mode since 0.2.48).
+    ok('ext: assistant stays unlisted after user-copy remove',
+      !(r0.body.extensions || []).some(e => e.name === 'assistant'));
   }
 
   await stopHub();

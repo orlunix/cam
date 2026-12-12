@@ -9,7 +9,7 @@
   <meta name="cam-version" content="v0.64.0">
   <link rel="icon" href="assets/icon-192.png">
   <link rel="stylesheet" href="css/style.css?v=0.64.0">
-  <link rel="stylesheet" href="css/desktop.css?v=0.64.7">
+  <link rel="stylesheet" href="css/desktop.css?v=0.64.8">
   <link rel="stylesheet" href="vendor/xterm/xterm.css?v=0.64.0">
   <!-- CAM-DESK-TERM-002: xterm UMD bundles expose window.Terminal,
        window.FitAddon, and window.SerializeAddon. Loaded before any
@@ -25,7 +25,8 @@
   <script src="vendor/dompurify/purify.min.js?v=0.68.0"></script>
   <link rel="modulepreload" href="js/api.js?v=0.66.1">
   <link rel="modulepreload" href="js/state.js?v=0.64.0">
-  <link rel="modulepreload" href="js/desktop/app.js?v=0.66.4">
+  <link rel="modulepreload" href="js/desktop/app.js?v=0.66.5">
+  <link rel="modulepreload" href="js/desktop/assistant-mode.js?v=0.69.0">
   <link rel="modulepreload" href="js/desktop/shell.js?v=0.65.1">
   <link rel="modulepreload" href="js/desktop/agent-console.js?v=0.68.3">
   <link rel="modulepreload" href="js/desktop/settings-mode.js?v=0.64.2">
@@ -47,6 +48,14 @@
         <button class="mode-nav-btn" data-mode="agents" aria-pressed="true">
           <span class="mode-nav-icon">&#9632;</span>
           <span class="mode-nav-label">Agents</span>
+        </button>
+        <!-- Assistant is a built-in app mode (0.2.48+) — formerly the
+             built-in `assistant` extension iframe. Hidden automatically
+             when the assistant bridge is unavailable (plain-browser /
+             container WebUI); see web/js/desktop/assistant-mode.js. -->
+        <button class="mode-nav-btn" data-mode="assistant" aria-pressed="false">
+          <span class="mode-nav-icon">&#9673;</span>
+          <span class="mode-nav-label">Assistant</span>
         </button>
         <button class="mode-nav-btn" data-mode="start" aria-pressed="false">
           <span class="mode-nav-icon">+</span>
@@ -499,6 +508,85 @@
             <button class="btn-primary" id="composer-send">Send</button>
           </div>
           <div class="composer-upload-status" id="composer-upload-status" hidden aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Assistant mode (built-in since 0.2.48; formerly the built-in
+           `assistant` extension). Pure CamBridge.assistant consumer — the
+           child process, threads, config and credentials stay owned by
+           Electron main (assistant-host.cjs), so this panel works with
+           zero nodes configured and survives page navigation. -->
+      <section class="mode-panel" id="mode-assistant" data-mode="assistant" hidden>
+        <div class="settings-header">
+          <h2>Assistant</h2>
+          <p class="settings-help">
+            Local assistant for this CAM Desktop: ask questions about your
+            fleet, or let it drive app operations (nodes, agents, settings)
+            through the hub API. Configure your LLM endpoint in its
+            Settings tab — works with zero nodes configured.
+          </p>
+        </div>
+        <div class="settings-tabs asst-tabs" role="tablist" aria-label="Assistant tabs">
+          <button type="button" class="settings-tab" data-asst-tab="chat" aria-pressed="true">Chat</button>
+          <button type="button" class="settings-tab" data-asst-tab="threads" aria-pressed="false">Threads</button>
+          <button type="button" class="settings-tab" data-asst-tab="settings" aria-pressed="false">Settings</button>
+        </div>
+
+        <div class="asst-pane" id="asst-pane-chat">
+          <div class="asst-chat-head">
+            <span class="asst-dot" id="asst-status-dot"></span>
+            <span id="asst-status-text">…</span>
+            <span class="asst-spacer"></span>
+            <button type="button" class="btn-secondary btn-sm" id="asst-btn-newchat"
+              title="Start a new chat thread">New chat</button>
+          </div>
+          <div id="asst-transcript" class="asst-transcript" aria-live="polite"></div>
+          <div id="asst-pending" class="asst-pending" hidden><span class="asst-tdots"><span>.</span><span>.</span><span>.</span></span> assistant is working</div>
+          <div class="asst-composer">
+            <textarea id="asst-input" rows="2"
+              placeholder="Ask the assistant… (Enter to send, Shift+Enter for newline)"
+              autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+            <button type="button" class="btn-primary" id="asst-btn-send">Send</button>
+          </div>
+        </div>
+
+        <div class="asst-pane" id="asst-pane-threads" hidden>
+          <div id="asst-thread-list" class="asst-thread-list"></div>
+          <div class="form-hint" id="asst-thread-status"></div>
+        </div>
+
+        <div class="asst-pane" id="asst-pane-settings" hidden>
+          <div class="settings-form-pane">
+            <div class="settings-section">
+              <h3>LLM endpoint</h3>
+              <label>Base URL (OpenAI-compatible endpoint — empty or Tab = ACME inference default)
+                <input type="text" id="asst-f-url" spellcheck="false" autocomplete="off"
+                  placeholder="https://inference-api.example.com/v1">
+              </label>
+              <label>API token
+                <input type="password" id="asst-f-token" spellcheck="false" autocomplete="off">
+              </label>
+              <p class="form-hint" id="asst-token-hint"></p>
+              <label>Model (empty or Tab = default)</label>
+              <div class="asst-model-row">
+                <div class="asst-model-wrap">
+                  <input type="text" id="asst-f-model" spellcheck="false" autocomplete="off"
+                    placeholder="models/moonshotai/kimi-k3">
+                  <div id="asst-model-drop" hidden></div>
+                </div>
+                <button type="button" class="btn-secondary" id="asst-btn-fetch-models">Fetch list</button>
+              </div>
+              <p class="form-hint">Fetch list validates URL + token and fills the dropdown; you can also type a model id directly.</p>
+              <div class="settings-actions">
+                <button type="button" class="btn-primary" id="asst-btn-save">Save &amp; validate</button>
+              </div>
+              <div class="settings-status" id="asst-settings-status" aria-live="polite"></div>
+            </div>
+            <div class="settings-section">
+              <h3>Local shell</h3>
+              <p class="form-hint">Enabled — the assistant runs shell commands directly on this machine (every command is audit-logged).</p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1089,6 +1177,6 @@
     </main>
   </div>
 
-  <script type="module" src="js/desktop/app.js?v=0.66.4"></script>
+  <script type="module" src="js/desktop/app.js?v=0.66.5"></script>
 </body>
 </html>

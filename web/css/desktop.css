@@ -5800,3 +5800,135 @@ body.desktop[data-theme="light"] .agent-row-menu-item.danger {
   color: var(--text-dim);
   font-size: 12px;
 }
+
+/* ── Assistant mode (built-in since 0.2.48, formerly the assistant
+     extension iframe view). All rules namespaced under #mode-assistant —
+     page-specific CSS must never leak into global selectors. */
+#mode-assistant .asst-tabs { flex: 0 0 auto; }
+#mode-assistant .asst-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 12px 20px;
+}
+#mode-assistant .asst-pane[hidden] { display: none; }
+#mode-assistant #asst-pane-settings { overflow-y: auto; }
+
+#mode-assistant .asst-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+  flex: 0 0 auto;
+}
+#mode-assistant .asst-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+#mode-assistant .asst-dot.idle { background: var(--green); }
+#mode-assistant .asst-dot.running { background: var(--accent); }
+#mode-assistant .asst-dot.error { background: var(--red); }
+#mode-assistant .asst-spacer { flex: 1; }
+
+#mode-assistant .asst-transcript {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+#mode-assistant .asst-msg { margin-bottom: 10px; }
+#mode-assistant .asst-msg-who { color: var(--text-dim); font-size: 11px; margin-bottom: 2px; }
+#mode-assistant .asst-msg-who .asst-msg-time { margin-left: 6px; font-size: 10px; opacity: .55; }
+#mode-assistant .asst-msg-body { white-space: pre-wrap; word-break: break-word; }
+#mode-assistant .asst-msg.user { text-align: right; }
+#mode-assistant .asst-msg.user .asst-msg-who { text-align: right; }
+#mode-assistant .asst-msg.user .asst-msg-body {
+  display: inline-block;
+  text-align: left;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 12px 12px 4px 12px;
+  padding: 7px 11px;
+  max-width: 85%;
+}
+#mode-assistant .asst-msg.assistant .asst-msg-body { color: var(--text); }
+#mode-assistant .asst-think {
+  color: var(--text-dim);
+  font-style: italic;
+  border-left: 2px solid var(--border);
+  padding-left: 8px;
+  margin: 0 0 4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+#mode-assistant .asst-msg.tool .asst-msg-body,
+#mode-assistant .asst-msg.sys .asst-msg-body { color: var(--text-dim); font-style: italic; }
+#mode-assistant .asst-msg.error .asst-msg-body { color: var(--red); }
+
+/* pending indicator lives OUTSIDE the transcript (pinned above the
+   composer) so it never takes a transcript position — a pure tool-call
+   turn produces no bubble and must not leave a placeholder behind. */
+#mode-assistant .asst-pending { color: var(--text-dim); font-size: 12px; margin-top: 8px; flex: 0 0 auto; }
+#mode-assistant .asst-tdots span { animation: asst-tblink 1.2s infinite; }
+#mode-assistant .asst-tdots span:nth-child(2) { animation-delay: .2s; }
+#mode-assistant .asst-tdots span:nth-child(3) { animation-delay: .4s; }
+@keyframes asst-tblink { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+
+#mode-assistant .asst-composer { display: flex; gap: 8px; margin-top: 10px; flex: 0 0 auto; }
+#mode-assistant .asst-composer textarea {
+  flex: 1;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  resize: none;
+  height: 40px;
+}
+#mode-assistant .asst-composer textarea:focus { outline: none; border-color: var(--accent); }
+
+#mode-assistant .asst-thread-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  background: var(--bg-input);
+}
+#mode-assistant .asst-thread-row:hover { border-color: var(--accent); }
+#mode-assistant .asst-thread-row.active { border-color: var(--accent); background: rgba(74, 158, 255, 0.10); }
+#mode-assistant .asst-thread-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+#mode-assistant .asst-thread-title { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#mode-assistant .asst-thread-when { color: var(--text-dim); font-size: 11px; }
+
+/* model dropdown — custom (native <datalist> has no scrollbar and can
+   overflow the page); anchored under the input, capped in height. */
+#mode-assistant .asst-model-row { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+#mode-assistant .asst-model-wrap { position: relative; flex: 1; }
+#mode-assistant .asst-model-wrap input { width: 100%; }
+#mode-assistant #asst-model-drop {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 200px;
+  overflow-y: auto;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  z-index: 20;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+}
+#mode-assistant #asst-model-drop .asst-model-opt { padding: 6px 10px; cursor: pointer; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mode-assistant #asst-model-drop .asst-model-opt:hover { background: var(--accent); color: #fff; }
+#mode-assistant #asst-model-drop .asst-model-empty { padding: 6px 10px; color: var(--text-dim); font-size: 12px; cursor: default; }

@@ -5128,7 +5128,12 @@ async function handle(req, res) {
       packagesDir, extRoot,
       storeExts: (state.store && state.store.extensions) || [],
     });
-    return sendJson(res, 200, { extensions: exts });
+    // `assistant` graduated to a built-in app mode (nav → Assistant,
+    // 0.2.48) and is no longer LISTED as an extension. Its package stays
+    // on disk as the version baseline for cam-assist bundle shadowing,
+    // and view/config/call routes keep resolving it by name; a user
+    // tar.gz install still feeds the shadow channel (invisible here).
+    return sendJson(res, 200, { extensions: exts.filter(e => e && e.name !== 'assistant') });
   }
 
   // POST /api/extensions/install { path } — copy a user-picked folder

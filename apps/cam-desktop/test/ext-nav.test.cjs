@@ -4,9 +4,11 @@
  *
  * Since 0.2.20 agent-doctor is a STANDARD iframe extension (package
  * carries index.html + main.py; updatable by tar.gz install — no app
- * release). Since 0.2.21 it ships as the examples/ DEMO (not built-in);
- * the built-in set is skills/todos/assistant, and built-ins may only be
- * disabled, never removed. This file now guards two things:
+ * release). Since 0.2.21 it ships as the examples/ DEMO (not built-in).
+ * Since 0.2.48 assistant is a NATIVE app mode (nav → Assistant, B9
+ * below) — the remaining extension built-ins are skills/todos, and
+ * built-ins may only be disabled, never removed. This file now guards
+ * two things:
  *
  *   A. the native agent-doctor page is FULLY removed (a leftover
  *      mode/import/panel would split the open path in two);
@@ -239,5 +241,35 @@ ok(mainJs.includes('assistantHost.setHub({ url: r.apiUrl, token: r.apiToken })')
   'main must re-inject the hub pair on every hub start/restart (token rotates)');
 ok(!/assistantHost\.setHub[\s\S]{0,200}renderer/.test(mainJs),
   'the hub token must never be routed through the renderer');
+
+// ── B9. Assistant graduated to a native app mode (0.2.48): nav entry +
+//    mode panel + assistant-mode.js over window.CamBridge.assistant
+//    directly (no ext iframe, no ext-bridge hop). The extension package
+//    stays on disk ONLY as the shadowing version baseline; the hub stops
+//    LISTING it so Extensions/Ext▾ show skills/todos + user exts only. ──
+const assistMode = read('web/js/desktop/assistant-mode.js');
+ok(html.includes('data-mode="assistant"') && html.includes('id="mode-assistant"'),
+  'desktop.html must carry the assistant nav button and mode panel');
+ok(html.includes('assistant-mode.js?v=') && html.includes('id="asst-transcript"')
+  && html.includes('id="asst-pane-threads"') && html.includes('id="asst-pane-settings"'),
+  'assistant panel must preload its module and carry chat/threads/settings panes');
+ok(/const MODES = \[[^\]]*'assistant'/.test(appJs) && appJs.includes('assistantAvailable()')
+  && appJs.includes('mountAssistantMode()'),
+  'app.js must register the assistant mode gated on bridge availability');
+ok(!/assistantAvailable[\s\S]{0,400}container/.test(appJs) || appJs.includes('assistantAvailable()'),
+  'assistant mode must stay feature-detected (browser/container have no CamBridge)');
+ok(assistMode.includes('window.CamBridge') && assistMode.includes('export function mountAssistantMode'),
+  'assistant-mode.js must drive the CamBridge.assistant surface directly');
+ok(!/^import /m.test(assistMode),
+  'assistant-mode.js must stay import-free (no shared-module ?v= coupling — the ext-view stability rule)');
+ok(!/function setMode\(/.test(assistMode),
+  'assistant-mode.js must not declare a local function setMode (the Ext▾ shadowing bug class)');
+ok(css.includes('#mode-assistant .asst-transcript') && css.includes('#mode-assistant .asst-composer')
+  && !css.includes('\n.asst-'),
+  'assistant CSS must be namespaced under #mode-assistant (page CSS may never go global)');
+ok(hub.includes("e.name !== 'assistant'"),
+  'hub must stop LISTING assistant as an extension (graduated to a native mode)');
+ok(fs.existsSync(path.join(root, 'extensions', 'packages', 'assistant', 'manifest.yaml')),
+  'the assistant package must stay on disk (shadowing version baseline)');
 
 console.log(`${n} passed, 0 failed`);

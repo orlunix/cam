@@ -1,6 +1,21 @@
 # CAM Desktop Assistant — Design
 
-Status: **MVP IMPLEMENTED (0.2.21)** — the `assistant` built-in extension is a
+Status: **NATIVE APP MODE (0.2.48)** — the assistant graduated from a
+built-in extension to a first-class nav mode (nav → Assistant, same level
+as Agents/Settings). The mode panel (`web/desktop.html` `#mode-assistant`
++ `web/js/desktop/assistant-mode.js`) is the SAME chat UI, now calling
+`window.CamBridge.assistant.*` directly instead of the ext-bridge iframe
+hop. Everything else is unchanged: AssistantHost in main still owns the
+child, threads, config (`ext-data/assistant/`) and credentials; the
+`assistant` package stays on disk as the shadowing version baseline; the
+hub simply stops LISTING it as an extension (`GET /api/extensions`
+filters the name), so Extensions/Ext▾ show skills/todos + user exts.
+A user tar.gz install still feeds the shadow channel (invisible in the
+list); an app reinstall repairs stale shadows as before. The nav entry is
+feature-detected: plain-browser / container WebUI sessions (no CamBridge)
+hide the button and never register the mode.
+
+History: **MVP IMPLEMENTED (0.2.21)** — the `assistant` built-in extension is a
 pure iframe view (Chat + its own Settings tab) over a scoped `assistant.*`
 bridge family; the main-process AssistantHost spawns the bundled pi agent
 (`extensions/vendor/cam-assist/dist/cam-assist.js`, pi-agent-core + pi-ai,
@@ -78,8 +93,8 @@ openai-completions provider only) via `ELECTRON_RUN_AS_NODE`. v1 is pure Q&A
   bundle rebuild. The hub pair is injected by main on every hub
   start/restart (token rotates on app reload); every assistant-originated
   hub call is audit-logged `[assistant] METHOD path → status`.
-- No persona-skills workspace yet, no nav-bar entry (opens from
-  Extensions → assistant, or the agent Ext▾ menu when pinned).
+- No persona-skills workspace yet. Nav-bar entry landed in 0.2.48 (the
+  native Assistant mode replaced the Extensions → assistant open path).
 - LATER items (home access, cross-node messaging, computer use) remain
   reference designs below.
 

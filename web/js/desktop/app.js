@@ -18,6 +18,7 @@ import { mountNodesMode } from './nodes-mode.js?v=0.64.0';
 import { mountBotsMode } from './bots-mode.js?v=0.64.0';
 import { mountExtensionsMode } from './extensions-mode.js?v=0.68.3';
 import { mountDiagnosticsMode } from './diagnostics-mode.js?v=0.65.1';
+import { assistantAvailable, mountAssistantMode } from './assistant-mode.js?v=0.69.0';
 
 const POLL_INTERVAL_MS = 5000;
 const AGENT_SNAPSHOT_SYNC_EVERY_TICKS = 6; // ~30s at POLL_INTERVAL_MS.
@@ -33,9 +34,14 @@ const PROFILE_KIND_KEY = 'cam_profile_kind';
 // extensions (packages/skills, packages/todos; iframe views over the
 // hub:api bridge passthrough), reached via Extensions → Open. Stale
 // persisted modes coerce to DEFAULT_MODE via the MODES.includes check.
+// `assistant` is a built-in mode only where the Electron preload bridge
+// exists; plain-browser / container WebUI sessions drop it from MODES
+// (nav button hidden in init), so a persisted `assistant` mode coerces
+// to DEFAULT_MODE there.
 const HIDDEN_MODES = new Set(['bots']);
-const MODES = ['agents', 'settings', 'start', 'nodes', 'extensions', 'bots']
-  .filter(m => !HIDDEN_MODES.has(m));
+const MODES = ['agents', 'assistant', 'settings', 'start', 'nodes', 'extensions', 'bots']
+  .filter(m => !HIDDEN_MODES.has(m))
+  .filter(m => m !== 'assistant' || assistantAvailable());
 const DEFAULT_MODE = 'agents';
 
 function readConfig() {
@@ -496,6 +502,17 @@ async function init() {
   });
   mountBotsMode({ api, state, showToast });
   mountExtensionsMode({ api, state, showToast, setMode });
+  // Assistant mode: no-op when the preload bridge is missing (browser /
+  // container); hide its nav button + panel in that case so the mode can
+  // never be reached (MODES above already excludes it).
+  if (!assistantAvailable()) {
+    const navBtn = document.querySelector('.mode-nav-btn[data-mode="assistant"]');
+    if (navBtn) navBtn.hidden = true;
+    const panel = document.getElementById('mode-assistant');
+    if (panel) panel.remove();
+  } else {
+    mountAssistantMode();
+  }
 
   // First connection attempt.
   //
